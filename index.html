@@ -89,7 +89,19 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .solved small{display:block;font:400 13px Jost,sans-serif}
 .g0{background:var(--gold)}.g1{background:#9fd3a6}.g2{background:var(--blue)}.g3{background:#d3a8e0}
 .mist{margin-top:10px;font-size:14px;color:var(--soft)}
-.phone{background:var(--ink);color:var(--card);border-radius:28px;padding:16px 14px 18px;margin:8px 0 14px}
+.clue{background:var(--paper);border-radius:14px;padding:12px 12px 14px;margin:8px 0 14px;box-shadow:0 6px 16px -10px rgba(0,0,0,.4)}
+.clue .num{font:500 clamp(22px,6.5vw,30px) Oswald,sans-serif;letter-spacing:.06em;text-align:center;margin:2px 0 10px}
+.handset{background:#111a18;color:#f3efe6;border-radius:34px;padding:18px 22px 20px;max-width:300px;margin:0 auto 14px;box-shadow:0 14px 30px -14px rgba(0,0,0,.6),inset 0 0 0 2px #2c3a35}
+.screen{text-align:center;min-height:78px;display:grid;align-content:center;gap:2px}
+.screen small{font-size:13px;color:#a9b5ae;min-height:18px}
+.pnum{font:400 30px/1.1 Oswald,sans-serif;letter-spacing:.06em;min-height:34px;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;margin-top:8px;justify-items:center}
+.pk{width:64px;height:64px;border-radius:50%;border:0;background:#2c3a35;color:#f3efe6;font:400 28px/1 Oswald,sans-serif;cursor:pointer;display:grid;place-content:center}
+.pk small{font:500 9px Jost,sans-serif;letter-spacing:.12em;color:#a9b5ae;margin-top:2px;min-height:10px}
+.pk:active{background:#43544e}
+.pact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;align-items:center;margin-top:14px}
+.call{width:64px;height:64px;border-radius:50%;border:0;background:#2fa65a;color:#fff;font-size:28px;cursor:pointer}.call.on{background:#d9403a}
+.del{border:0;background:none;color:#a9b5ae;font-size:24px;cursor:pointer;width:56px;height:56px}
 .phone .num{font:500 clamp(24px,7vw,32px) Oswald,sans-serif;letter-spacing:.08em;text-align:center;margin:4px 0 12px}
 .keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .keys img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
@@ -139,7 +151,7 @@ const STAGES=[
  {type:'phone',  tag:'An old phone',             title:'Imagine the letter is a phone', flav:'Call the number. Listen carefully.'},
  {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
  {type:'cipher', tag:'Found in the envelope',    title:'A folded scrap of paper', flav:'Someone started decoding it, then gave up.'},
- {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:''},
+ {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:'Pinch to zoom in.'},
  {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Put the letters we gave you in order.'}
 ];
 const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k7.jpg'];
@@ -192,10 +204,14 @@ function body(p){
   if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with six lettered pins">${wheelsHTML(C.map.months)}`;
   if(p.type==='padlock')return wheelsHTML(C.padlock.labels);
   if(p.type==='conn')return `<div class="grid4" id="cg"></div><div class="mist" id="mist"></div><div class="row"><button class="btn ghost" id="shf">Shuffle</button><button class="btn ghost" id="des">Deselect</button><button class="btn" id="sub" style="flex:1">Submit</button></div>`;
-  if(p.type==='phone')return `<div class="phone"><div class="num">${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off">`;
+  if(p.type==='phone')return `<div class="clue"><div class="num">Call ${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div>
+    <div class="handset"><div class="screen"><small id="pst">Enter a number</small><div id="pnum" class="pnum"></div></div>
+    <div class="pad">${[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']].map(([d,l])=>`<button class="pk" data-k="${d}">${d}<small>${l}</small></button>`).join('')}</div>
+    <div class="pact"><span></span><button class="call" id="call" aria-label="Call">✆</button><button class="del" id="del" aria-label="Delete">⌫</button></div></div>
+    <div id="after" hidden><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off"><button class="btn ghost" id="trs" style="margin-top:10px;min-height:38px;font-size:14px">Can’t listen? Show what was said</button><p class="muted" id="trt" hidden></p></div>`;
   if(p.type==='strands')return `<div class="sbar"><span class="muted" id="sc"></span><span class="meter" id="meter"></span></div><div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div>`;
   if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
-  if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div><p class="muted">Prototype: these are the unedited photos. Placeholder answer 3-1-2.</p>${wheelsHTML(['1','2','3'])}`;
+  if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div>${wheelsHTML(['1','2','3'])}`;
   if(p.type==='final')return `<div class="slots" id="slots">${R.map(()=>'<span></span>').join('')}</div><div class="tiles">${R.map((l,i)=>`<button data-t="${i}">${l}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Clear</button></div>`;
 }
 const needsCheck=t=>['seq','map','cipher','padlock','phone','diff'].includes(t);
@@ -214,7 +230,7 @@ function check(v,ans){if(!String(v).trim())return bad('Enter something first.');
 
 function bind(p){
   if(p.type==='cipher')$('#chk').onclick=()=>check($('#ans').value,C.cipher.ans);
-  if(p.type==='phone')$('#chk').onclick=()=>check($('#ans').value,C.phone.ans);
+  if(p.type==='phone')phone();
   if(p.type==='seq'){dragList($('#seq'));$('#chk').onclick=()=>check($$('#seq .stub').map(x=>x.dataset.k).join('-'),C.seq.ans);}
   if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,true);$('#chk').onclick=()=>check(get(),C.map.ans);}
   if(p.type==='padlock'){const get=wheels('0123456789'.split(''),C.padlock.labels.length,true);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
@@ -239,6 +255,33 @@ function dragList(list){
   list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);
 }
 
+/* ---------- in-app phone ---------- */
+function phone(){
+  let num='',ac=null,busy=false;const aud=new Audio('audio/call.mp3');aud.preload='auto';
+  const fmt=n=>n.length<=3?n:n.length<=6?n.slice(0,3)+'-'+n.slice(3):n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6);
+  const st=t=>$('#pst').textContent=t;const show=()=>{$('#pnum').textContent=fmt(num);};
+  const tone=(f1,f2,dur,when=0)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+when,g=ac.createGain();g.gain.setValueAtTime(.12,t);g.gain.setValueAtTime(0,t+dur);g.connect(ac.destination);
+    [f1,f2].forEach(f=>{if(!f)return;const o=ac.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+dur);});}catch(e){}};
+  const DT={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],'*':[941,1209],0:[941,1336],'#':[941,1477]};
+  $$('.pk').forEach(b=>b.onclick=()=>{if(busy||num.length>=14)return;num+=b.dataset.k;tone(...DT[b.dataset.k],.12);show();st('');});
+  $('#del').onclick=()=>{if(busy)return;num=num.slice(0,-1);show();};
+  const hang=()=>{aud.pause();aud.currentTime=0;busy=false;$('#call').classList.remove('on');$('#call').textContent='✆';};
+  $('#call').onclick=()=>{
+    if(busy){hang();st('Call ended');return;}
+    const d=num.replace(/\D/g,'');if(!d){st('Enter a number');return;}
+    if(d.length===C.phone.len&&h(d)===C.phone.num){
+      busy=true;$('#call').classList.add('on');$('#call').textContent='✕';st('Calling…');
+      aud.currentTime=0;aud.play().then(()=>{setTimeout(()=>{if(busy)st('Connected');},5600);}).catch(()=>{st('Tap call again to play the message');hang();});
+      aud.onended=()=>{hang();st('Call ended');$('#after').hidden=false;};
+      $('#after').hidden=false;
+    }else{
+      st('Calling…');tone(913.8,0,.27,0.3);tone(1370.6,0,.27,0.6);tone(1776.7,0,.38,0.9);
+      setTimeout(()=>st('The number you have dialed is not in service.'),1400);}
+  };
+  $('#trs').onclick=()=>{const t=$('#trt');t.hidden=false;t.textContent='“'+un(C.phone.transcript)+'”';$('#trs').hidden=true;};
+  $('#chk').onclick=()=>{aud.pause();check($('#ans').value,C.phone.ans);};
+  show();
+}
 function conn(){
   const G=C.connections.groups;let sel=[],miss=0,order=shuf(G.flatMap(g=>g.items));
   const draw=()=>{const done=S.conn,left=order.filter(x=>!done.some(gi=>G[gi].items.includes(x)));

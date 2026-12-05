@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Year to Remember</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;500&family=Oswald:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful family holiday card with a hint of mystery
+   IDEA: odd objects found tucked inside our 2026 letter; no instructions, just the object
+   PICTURE: each puzzle is one object (ticket stubs, road map, padlock, souvenirs, phone, letter grid, note, photos)
+   COLOUR and TYPE: snow white + pine ink + December-sunset orange; Zilla Slab titles, Oswald tags, Jost body
+   LAYOUT: one phone-width column; eight ornaments collect scrambled letters for the finale */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#2c3a40);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#22302f);--blue:#a8c6ee;--gold:#f3d36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Zilla Slab",Georgia,serif;font-weight:300;line-height:1.08;text-wrap:balance;margin:0}
+.tag{font-family:Oswald,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--acc)}
+button,input{font:inherit;font-size:16px;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 48px;position:relative}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,light-dark(#e4d8c3,#2a3a42) 1.6px,transparent 2px),radial-gradient(circle,light-dark(#ece3d3,#22313a) 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:0 0,25px 31px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin-bottom:16px;position:relative}
+header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px;white-space:nowrap}
+.orn{display:flex;gap:4px}
+.orn span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--line);font:500 15px Oswald,sans-serif}
+.orn span.on{border:0;background:var(--acc);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);position:relative}
+.card h2{font-size:clamp(28px,8vw,38px);margin:4px 0 10px}
+.photo{display:block;width:100%;border-radius:10px;border:6px solid #fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);margin:6px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--pine);color:var(--card);font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn:focus-visible,input:focus-visible,.tile:focus-visible,.cyl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.muted{color:var(--soft);font-size:15px}
+.fb{min-height:24px;margin-top:10px;font-weight:500}
+.fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hints{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.hints p{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+.hints p b{color:var(--acc);font-weight:500}
+input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);text-transform:uppercase;letter-spacing:.06em}
+</style>
+<div class="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header><b>A Year to Remember</b><div class="orn" id="orn" aria-label="Letters found"></div></header>
+  <main id="app"><div class="card"><p class="muted">Loading the year…</p></div></main>
+  <p class="muted" style="text-align:center;margin-top:22px"><span id="saved"></span> <button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button></p>
+  <p class="muted" style="text-align:center;font-size:13px">Prototype built on the draft letter — puzzles will change.</p>
+</div>
+
+<style>
+/* rolling combination wheels */
+.lockwrap{margin:14px 0 4px}
+.shackle{width:150px;height:62px;margin:0 auto -12px;border:14px solid var(--soft);border-bottom:0;border-radius:75px 75px 0 0}
+.lockbody{background:linear-gradient(light-dark(#e9e6df,#26343a),light-dark(#d8d3c8,#1e2b30));border-radius:18px;padding:12px 8px 14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 8px 18px -10px rgba(0,0,0,.5)}
+.wheels{display:flex;gap:8px;justify-content:center}
+.whl{display:grid;gap:6px;justify-items:center;flex:0 1 78px}
+.whl small{font:500 12px Oswald,sans-serif;letter-spacing:.06em;text-align:center;min-height:30px;display:grid;place-items:end center;line-height:1.2}
+.cyl{position:relative;width:100%;max-width:66px;height:138px;border-radius:12px;overflow:hidden;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;background:linear-gradient(#0d1513,#2b3a35 22%,#43544e 50%,#2b3a35 78%,#0d1513);color:#f3efe6;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.cyl span{position:absolute;left:0;right:0;height:46px;display:grid;place-items:center;font:500 34px Oswald,sans-serif;transition:transform .14s ease-out}
+.cyl .p{top:0;opacity:.35;transform:scaleY(.7)}.cyl .c{top:46px}.cyl .n{top:92px;opacity:.35;transform:scaleY(.7)}
+.cyl::after{content:"";position:absolute;left:0;right:0;top:44px;height:50px;border-block:2px solid rgba(217,87,42,.8);pointer-events:none}
+</style>
+
+<style>
+.note{background:var(--paper);border-radius:4px;padding:22px 18px;transform:rotate(-1deg);box-shadow:0 8px 18px -10px rgba(0,0,0,.45);font:500 22px/1.9 Oswald,sans-serif;letter-spacing:.06em;text-align:center;margin:8px 4px 16px}
+.note .scrawl{display:block;font:italic 300 19px/1.3 "Zilla Slab",serif;letter-spacing:0;margin-bottom:10px;color:var(--soft)}
+.pencil{color:var(--acc);font-family:"Zilla Slab",serif;font-style:italic}
+.seq{display:grid;gap:8px;margin-top:6px}
+.stub{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 6px 8px 10px;border-radius:10px;background:var(--paper);border-left:6px dotted var(--acc);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:15.5px;line-height:1.3}
+.stub.drag{box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transform:scale(1.02);position:relative;z-index:2}
+.grip{color:var(--soft);font-size:20px}
+.mv{margin-left:auto;display:flex;flex-direction:column;gap:2px}.mv button{width:36px;height:24px;border:0;border-radius:6px;background:var(--card);cursor:pointer;font-size:12px;color:var(--ink)}
+.map{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 6px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.tile{min-height:64px;border-radius:10px;border:0;background:var(--bg);font:500 12.5px/1.15 Oswald,sans-serif;letter-spacing:.02em;padding:4px 2px;cursor:pointer;color:var(--ink);white-space:nowrap;overflow:hidden}
+.tile.long{font-size:clamp(9px,2.6vw,11.5px);letter-spacing:0}
+.tile.sel{background:var(--ink);color:var(--card)}
+.solved{grid-column:1/-1;border-radius:10px;padding:10px;text-align:center;font:500 14px Oswald,sans-serif;color:#1d2a26}
+.solved small{display:block;font:400 13px Jost,sans-serif}
+.g0{background:var(--gold)}.g1{background:#9fd3a6}.g2{background:var(--blue)}.g3{background:#d3a8e0}
+.mist{margin-top:10px;font-size:14px;color:var(--soft)}
+.phone{background:var(--ink);color:var(--card);border-radius:28px;padding:16px 14px 18px;margin:8px 0 14px}
+.phone .num{font:500 clamp(24px,7vw,32px) Oswald,sans-serif;letter-spacing:.08em;text-align:center;margin:4px 0 12px}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.keys img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.keys figure,.stack figure{margin:0;position:relative}
+.badge{position:absolute;left:8px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:500 14px Oswald,sans-serif}
+.stack figure .badge{left:14px;top:12px}
+.stack .photo{margin:0 0 10px}
+</style>
+
+<style>
+/* Strands */
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.cur{min-height:34px;font:500 24px Oswald,sans-serif;letter-spacing:.12em;text-align:center;margin-top:6px}
+.board{position:relative;margin:4px auto 6px;max-width:340px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:relative}
+.cell{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:500 clamp(19px,5.6vw,25px) Oswald,sans-serif;position:relative}
+.cell.sel{background:var(--soft);color:var(--card)}
+.cell.found{background:var(--blue);color:#1d2a26}.cell.span{background:var(--gold);color:#1d2a26}
+.cell.hint{box-shadow:inset 0 0 0 3px var(--acc)}
+.cell.pulse{animation:pl 1.6s infinite}
+@keyframes pl{0%,30%,100%{transform:scale(1)}12%{transform:scale(1.25);background:var(--acc);color:#fff}}
+.meter{display:flex;align-items:center;gap:8px}
+.meter i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--acc)}
+.meter i.on{background:var(--acc)}
+.slots{display:flex;gap:5px;justify-content:center;margin:16px 0}
+.slots span{width:38px;height:50px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;font:500 24px Oswald,sans-serif}
+.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tiles button{width:44px;height:50px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:500 24px Oswald,sans-serif;cursor:pointer}
+.tiles button:disabled{opacity:.2}
+.reveal{text-align:center}
+.reveal .big{width:110px;height:110px;margin:10px auto;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:500 60px Oswald,sans-serif;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.code{display:inline-block;font:500 22px Oswald,sans-serif;letter-spacing:.12em;padding:6px 14px;border:1.5px dashed var(--pine);border-radius:8px;color:var(--pine)}
+</style>
+
+<script src="content.js"></script>
+<script>
+{
+const C=window.CONTENT;
+/* Stage order + flavour text. Answers and hints live in content.js (built by tools/build.py). */
+const STAGES=[
+ {type:'seq',    tag:'A stack of old ticket stubs', title:'Put our year back in order', flav:'Drag them into place.'},
+ {type:'map',    tag:'A folded road map',        title:'Four months, four letters', flav:''},
+ {type:'padlock',tag:'A small padlock',          title:'Three wheels, three words', flav:'Spin the wheels.'},
+ {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Some of these belong together.'},
+ {type:'phone',  tag:'An old phone',             title:'Imagine the letter is a phone', flav:'Call the number. Listen carefully.'},
+ {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
+ {type:'cipher', tag:'Found in the envelope',    title:'A folded scrap of paper', flav:'Someone started decoding it, then gave up.'},
+ {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:''},
+ {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Put the letters we gave you in order.'}
+];
+const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k7.jpg'];
+
+const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
+const un=b=>decodeURIComponent(escape(atob(b)));
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const KEY='stevens2026-escape-v4';
+const fresh=()=>({started:false,stage:0,solved:false,hints:{},conn:[],strands:[],bonus:[],credits:0,shint:null});
+let S=fresh();
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(fresh(),v);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='Progress saved on this device.';}catch(e){$('#saved').textContent='';}};
+const R=C.rewards;
+
+function orn(){const n=S.started?S.stage+(S.solved&&S.stage<R.length?1:0):0;$('#orn').innerHTML=R.map((l,i)=>`<span class="${i<n?'on':''}">${i<n?l:''}</span>`).join('');}
+function hintsHTML(){const n=S.hints[S.stage]||0,hs=C.hints[S.stage];
+  return `<div class="hints">${hs.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(un(x))}</p>`).join('')}${n<3?`<button class="btn ghost" id="hint">${n===2?'Show the solution':'Need a hint?'}</button>`:''}</div>`;}
+
+/* ---------- rolling combination wheels ---------- */
+function wheelsHTML(labels){return `<div class="lockwrap"><div class="shackle"></div><div class="lockbody"><div class="wheels">${labels.map((l,i)=>`<div class="whl"><small>${esc(l)}</small><div class="cyl" tabindex="0" role="spinbutton" aria-label="${esc(l||'Wheel '+(i+1))}" data-w="${i}"><span class="p"></span><span class="c"></span><span class="n"></span></div></div>`).join('')}</div></div></div>`;}
+function wheels(symbols,count,random){
+  const v=Array.from({length:count},()=>random?Math.floor(Math.random()*symbols.length):0),N=symbols.length;
+  const draw=i=>{const c=$$('.cyl')[i];c.querySelector('.p').textContent=symbols[(v[i]-1+N)%N];c.querySelector('.c').textContent=symbols[v[i]];c.querySelector('.n').textContent=symbols[(v[i]+1)%N];c.setAttribute('aria-valuetext',symbols[v[i]]);};
+  const step=(i,d)=>{v[i]=(v[i]+d+N)%N;draw(i);};
+  $$('.cyl').forEach((c,i)=>{draw(i);let y0=null,moved=false;
+    c.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;c.setPointerCapture(e.pointerId);});
+    c.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>=30){step(i,dy>0?-1:1);y0=e.clientY;moved=true;}});
+    c.addEventListener('pointerup',e=>{if(y0!=null&&!moved){const r=c.getBoundingClientRect(),y=e.clientY-r.top;if(y<r.height/3)step(i,-1);else if(y>r.height*2/3)step(i,1);}y0=null;});
+    c.addEventListener('pointercancel',()=>{y0=null;});
+    c.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){step(i,-1);e.preventDefault();}if(e.key==='ArrowDown'){step(i,1);e.preventDefault();}});});
+  return ()=>v.map(x=>symbols[x]).join('');
+}
+
+function intro(){
+  app.innerHTML=`<div class="card"><span class="tag">From the Stevens family</span>
+  <h2>Our 2026 got scrambled. Can you put it back together?</h2>
+  <img class="photo" src="img/cover.jpg" alt="Our family at a lighthouse">
+  <p>Keep our letter handy. We tucked a few things inside it this year, and nothing comes with instructions.</p>
+  <p class="muted">Progress saves on this phone. You’ll also get a resume code after each puzzle in case you switch devices.</p>
+  <button class="btn wide" id="go">Open the envelope</button>
+  <div class="row"><input type="text" id="rc" placeholder="Have a resume code?" autocomplete="off" style="flex:1"><button class="btn ghost" id="rcgo">Resume</button></div><div class="fb" id="rcfb"></div></div>`;
+  $('#go').onclick=()=>{S=fresh();S.started=true;save();render();};
+  $('#rcgo').onclick=()=>{const st=C.resume[h($('#rc').value)];if(st){S=fresh();S.started=true;S.stage=st;save();render();}else{const f=$('#rcfb');f.className='fb bad';f.textContent='That code doesn’t match. Check the spelling.';}};
+}
+
+function body(p){
+  if(p.type==='seq')return `<div class="seq" id="seq">${shuf(C.seq.items).map(it=>`<div class="stub" data-k="${esc(it.k)}"><span class="grip" aria-hidden="true">⠿</span>${esc(it.t)}<span class="mv"><button data-m="-1" aria-label="Move up">▲</button><button data-m="1" aria-label="Move down">▼</button></span></div>`).join('')}</div>`;
+  if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with six lettered pins">${wheelsHTML(C.map.months)}`;
+  if(p.type==='padlock')return wheelsHTML(C.padlock.labels);
+  if(p.type==='conn')return `<div class="grid4" id="cg"></div><div class="mist" id="mist"></div><div class="row"><button class="btn ghost" id="shf">Shuffle</button><button class="btn ghost" id="des">Deselect</button><button class="btn" id="sub" style="flex:1">Submit</button></div>`;
+  if(p.type==='phone')return `<div class="phone"><div class="num">${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off">`;
+  if(p.type==='strands')return `<div class="sbar"><span class="muted" id="sc"></span><span class="meter" id="meter"></span></div><div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div>`;
+  if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
+  if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div><p class="muted">Prototype: these are the unedited photos. Placeholder answer 3-1-2.</p>${wheelsHTML(['1','2','3'])}`;
+  if(p.type==='final')return `<div class="slots" id="slots">${R.map(()=>'<span></span>').join('')}</div><div class="tiles">${R.map((l,i)=>`<button data-t="${i}">${l}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Clear</button></div>`;
+}
+const needsCheck=t=>['seq','map','cipher','padlock','phone','diff'].includes(t);
+
+function puzzle(){
+  const p=STAGES[S.stage];
+  app.innerHTML=`<div class="card" id="pc"><span class="tag">${esc(p.tag)}</span><h2>${esc(p.title)}</h2>${p.flav?`<p class="muted">${esc(p.flav)}</p>`:''}${body(p)}
+   ${needsCheck(p.type)?'<div class="row"><button class="btn wide" id="chk">Try it</button></div>':''}<div class="fb" id="fb" role="status"></div><div id="hw">${hintsHTML()}</div></div>`;
+  bindHints();bind(p);
+}
+function bindHints(){const b=$('#hint');if(b)b.onclick=()=>{S.hints[S.stage]=(S.hints[S.stage]||0)+1;save();$('#hw').innerHTML=hintsHTML();bindHints();};}
+function say(msg,good){const fb=$('#fb');fb.className='fb '+(good?'good':'bad');fb.textContent=msg;}
+function bad(msg){say(msg||'Nothing happens. Look again.');const c=$('#pc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
+function win(){S.solved=true;save();render();window.scrollTo(0,0);}
+function check(v,ans){if(!String(v).trim())return bad('Enter something first.');h(v)===ans?win():bad();}
+
+function bind(p){
+  if(p.type==='cipher')$('#chk').onclick=()=>check($('#ans').value,C.cipher.ans);
+  if(p.type==='phone')$('#chk').onclick=()=>check($('#ans').value,C.phone.ans);
+  if(p.type==='seq'){dragList($('#seq'));$('#chk').onclick=()=>check($$('#seq .stub').map(x=>x.dataset.k).join('-'),C.seq.ans);}
+  if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,true);$('#chk').onclick=()=>check(get(),C.map.ans);}
+  if(p.type==='padlock'){const get=wheels('0123456789'.split(''),C.padlock.labels.length,true);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
+  if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,true);$('#chk').onclick=()=>check(get(),C.diff.ans);}
+  if(p.type==='conn')conn();
+  if(p.type==='strands')strands();
+  if(p.type==='final'){const slots=$$('#slots span'),tiles=$$('.tiles button');let w=[];
+    const draw=()=>{slots.forEach((s,i)=>s.textContent=w[i]!=null?R[w[i]]:'');tiles.forEach((t,i)=>t.disabled=w.includes(i));};
+    tiles.forEach((t,i)=>t.onclick=()=>{w.push(i);draw();if(w.length===R.length){h(w.map(j=>R[j]).join(''))===C.finalAns?win():bad('Not that word. Clear and try again.');}});
+    $('#clr').onclick=()=>{w=[];draw();$('#fb').textContent='';};}
+}
+
+function dragList(list){
+  let drag=null;
+  const move=(el,dir)=>{const sib=dir<0?el.previousElementSibling:el.nextElementSibling;if(!sib)return;dir<0?list.insertBefore(el,sib):list.insertBefore(sib,el);};
+  list.querySelectorAll('.mv button').forEach(b=>b.onclick=e=>{e.stopPropagation();move(b.closest('.stub'),+b.dataset.m);});
+  list.addEventListener('pointerdown',e=>{const el=e.target.closest('.stub');if(!el||e.target.closest('.mv'))return;drag=el;el.classList.add('drag');el.setPointerCapture(e.pointerId);});
+  list.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
+    const over=[...list.children].find(c=>{if(c===drag)return false;const r=c.getBoundingClientRect();return e.clientY>r.top&&e.clientY<r.bottom;});
+    if(over){const r=over.getBoundingClientRect();list.insertBefore(drag,e.clientY<r.top+r.height/2?over:over.nextElementSibling);}});
+  const end=()=>{if(drag)drag.classList.remove('drag');drag=null;};
+  list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);
+}
+
+function conn(){
+  const G=C.connections.groups;let sel=[],miss=0,order=shuf(G.flatMap(g=>g.items));
+  const draw=()=>{const done=S.conn,left=order.filter(x=>!done.some(gi=>G[gi].items.includes(x)));
+    $('#cg').innerHTML=done.map(gi=>`<div class="solved g${gi}">${esc(G[gi].name)}<small>${G[gi].items.map(esc).join(', ')}</small></div>`).join('')+left.map(x=>`<button class="tile ${x.length>8?'long':''} ${sel.includes(x)?'sel':''}" data-x="${esc(x)}">${esc(x)}</button>`).join('');
+    $$('.tile').forEach(t=>t.onclick=()=>{const x=t.dataset.x,k=sel.indexOf(x);if(k>-1)sel.splice(k,1);else if(sel.length<4)sel.push(x);draw();});
+    $('#mist').textContent=miss?`Wrong guesses: ${miss} (no limit)`:'';};
+  $('#shf').onclick=()=>{order=shuf(order);draw();};
+  $('#des').onclick=()=>{sel=[];draw();};
+  $('#sub').onclick=()=>{if(sel.length<4)return bad('Pick four.');
+    const best=G.map((g,i)=>[i,sel.filter(x=>g.items.includes(x)).length]).sort((a,b)=>b[1]-a[1])[0];
+    if(best[1]===4){S.conn.push(best[0]);sel=[];save();$('#fb').textContent='';draw();if(S.conn.length===4)setTimeout(win,900);}
+    else{miss++;bad(best[1]===3?'One away…':'Those don’t go together.');draw();}};
+  draw();
+}
+
+/* ---------- Strands: drag to spell, lines between letters, bonus words earn hints ---------- */
+function strands(){
+  const W=6,grid=C.strands.grid.join(''),WORDS=C.strands.words,span=C.strands.span,BONUS=new Set(C.strands.bonus),total=Object.keys(WORDS).length;
+  const cells=$$('.cell'),svg=$('#lines'),bd=$('#bd'),ro=new ResizeObserver(()=>draw());let path=[],down=false,dragged=false,tapLast=false;
+  const owner=()=>{const o={};S.strands.forEach(w=>WORDS[w].forEach(i=>o[i]=w));return o;};
+  const adj=(a,b)=>a!==b&&Math.abs((a/W|0)-(b/W|0))<=1&&Math.abs(a%W-b%W)<=1;
+  const ctr=i=>{const r=cells[i].getBoundingClientRect(),b=bd.getBoundingClientRect();return [r.left-b.left+r.width/2,r.top-b.top+r.height/2];};
+  const line=(ids,col,w)=>ids.length<2?'':`<polyline points="${ids.map(i=>ctr(i).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function draw(){if(!bd.isConnected){ro.disconnect();return;}const o=owner(),hw=S.shint&&!S.strands.includes(S.shint.w)?S.shint:null;
+    cells.forEach((c,i)=>{c.className='cell'+(o[i]?(o[i]===span?' span':' found'):'')+(path.includes(i)?' sel':'')+(hw&&!o[i]&&WORDS[hw.w].includes(i)?(hw.lvl>1?' hint pulse':' hint'):'');
+      c.style.animationDelay=hw&&hw.lvl>1&&WORDS[hw.w].includes(i)?(WORDS[hw.w].indexOf(i)*0.18)+'s':'';});
+    if(hw&&hw.lvl>1)cells.forEach(c=>{if(c.classList.contains('pulse'))c.style.animationDuration=(WORDS[hw.w].length*0.18+0.9)+'s';});
+    svg.innerHTML=S.strands.map(w=>line(WORDS[w],w===span?'#e2b93b':'#7ea7dc',10)).join('')+line(path,'var(--soft)',10);
+    $('#cur').textContent=path.map(i=>grid[i]).join('');
+    $('#sc').textContent=`${S.strands.length} of ${total} theme words`;
+    const k=Math.min(S.credits,3);$('#meter').innerHTML=`<i class="${k>0?'on':''}"></i><i class="${k>1?'on':''}"></i><i class="${k>2?'on':''}"></i><button class="btn ghost" id="sh" style="min-height:36px;padding:0 12px;font-size:14px" ${S.credits>=3?'':'disabled'}>Hint</button>`;
+    $('#sh').onclick=useHint;}
+  function useHint(){if(S.credits<3)return;S.credits-=3;
+    if(S.shint&&!S.strands.includes(S.shint.w)&&S.shint.lvl<2)S.shint.lvl=2;
+    else{const left=Object.keys(WORDS).filter(w=>!S.strands.includes(w));const w=left.find(x=>x!==span)||left[0];S.shint={w,lvl:1};}
+    save();draw();say(S.shint.lvl>1?'Watch the order the letters light up.':'One theme word is outlined.',true);}
+  function submit(){const word=path.map(i=>grid[i]).join('');
+    if(path.length<2){return;}
+    const hit=Object.keys(WORDS).find(w=>!S.strands.includes(w)&&WORDS[w].length===path.length&&WORDS[w].every((x,k)=>x===path[k]));
+    if(hit){S.strands.push(hit);if(S.shint&&S.shint.w===hit)S.shint=null;say(hit===span?'That’s the theme word!':'Theme word found.',true);
+      if(S.strands.length===total)setTimeout(win,1000);}
+    else if(word.length<4)say('Too short.');
+    else if(Object.keys(WORDS).includes(word))say('Right word, wrong path. Try another route.');
+    else if(BONUS.has(word)){if(S.bonus.includes(word))say('Already found.');else{S.bonus.push(word);S.credits++;say(`${word} is a word, not a theme word. +1 hint credit.`,true);}}
+    else say('Not in our word list.');
+    path=[];save();draw();}
+  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest('.cell');if(!c)return null;const r=c.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);return Math.hypot(dx,dy)<r.width*0.42?+c.dataset.i:null;};
+  bd.addEventListener('pointerdown',e=>{const i=cellAt(e.clientX,e.clientY);if(i==null||owner()[i])return;bd.setPointerCapture(e.pointerId);down=true;dragged=false;tapLast=false;
+    const last=path[path.length-1];
+    if(i===last)tapLast=true;else if(path.length&&adj(last,i)&&!path.includes(i))path.push(i);else path=[i];draw();});
+  bd.addEventListener('pointermove',e=>{if(!down)return;const i=cellAt(e.clientX,e.clientY);if(i==null||owner()[i])return;const last=path[path.length-1];
+    if(i===last)return;
+    if(path.length>1&&i===path[path.length-2]){path.pop();dragged=true;tapLast=false;draw();return;}
+    if(!path.includes(i)&&adj(last,i)){path.push(i);dragged=true;tapLast=false;draw();}});
+  const up=()=>{if(!down)return;down=false;if(dragged||tapLast)submit();};
+  bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',()=>{down=false;});
+  ro.observe(bd);
+  draw();
+}
+
+function solved(){
+  const i=S.stage;
+  if(i===STAGES.length-1){app.innerHTML=`<div class="card reveal"><span class="tag">You escaped 2026!</span><h2>May the world find peace.</h2>
+    <img class="photo" src="img/dec.jpg" alt="December sunset over the water"><p>Thank you for spending some time with our year. We wish you all the best for 2027.</p><p><b>— Rob, Katja, Kayla &amp; Mina</b></p></div>`;return;}
+  app.innerHTML=`<div class="card reveal"><span class="tag">It opens!</span><h2>An ornament falls out</h2><div class="big">${R[i]}</div>
+    <p class="muted">Resume code if you stop here:</p><p><span class="code">${esc(C.codes[i])}</span></p>
+    <button class="btn wide" id="nx">Keep going</button></div>`;
+  $('#nx').onclick=()=>{S.stage++;S.solved=false;save();render();window.scrollTo(0,0);};
+}
+
+function render(){orn();if(!S.started)intro();else if(S.solved)solved();else puzzle();}
+let armed=false;
+$('#reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';setTimeout(()=>{armed=false;e.target.textContent='Start over';},3000);return;}
+  try{localStorage.removeItem(KEY);}catch(x){}S=fresh();armed=false;e.target.textContent='Start over';$('#saved').textContent='';render();};
+if(S.started)save();
+render();
+}
+</script>
+</body>
+</html>

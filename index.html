@@ -154,7 +154,7 @@ const STAGES=[
  {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:'Pinch to zoom in.'},
  {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Put the letters we gave you in order.'}
 ];
-const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k7.jpg'];
+const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k3b.jpg'];  // 3-6-1-3: March, June, January, March
 
 const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
 const un=b=>decodeURIComponent(escape(atob(b)));

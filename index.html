@@ -59,6 +59,8 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 </div>
 
 <style>
+.tagnote{display:flex;align-items:center;gap:10px;margin:4px 0 6px;padding:10px 14px;border-radius:10px;background:var(--paper);border:1.5px dashed var(--acc);color:var(--ink);font:500 16px/1.3 Jost,sans-serif;transform:rotate(-1deg)}
+.tagnote svg{width:40px;height:28px;flex:none;color:var(--acc)}
 /* rolling combination wheels */
 .lockwrap{margin:14px 0 4px}
 .shackle{width:150px;height:62px;margin:0 auto -12px;border:14px solid var(--soft);border-bottom:0;border-radius:75px 75px 0 0}
@@ -152,7 +154,7 @@ const C=window.CONTENT;
 const STAGES=[
  {type:'seq',    tag:'A stack of old ticket stubs', title:'Put our year back in order', flav:'Drag them into place.'},
  {type:'map',    tag:'A folded road map',        title:'Four months, four letters', flav:''},
- {type:'padlock',tag:'A small padlock',          title:'Three wheels, three words', flav:'Spin the wheels.'},
+ {type:'padlock',tag:'A small padlock',          title:'Three wheels, three words', flav:'',note:'Count on both sides of the holiday letter'},
  {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Some of these belong together.'},
  {type:'phone',  tag:'An old phone',             title:'Imagine the holiday letter is a phone', flav:'Call the number. Listen carefully.'},
  {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
@@ -223,7 +225,7 @@ function intro(){
 function body(p){
   if(p.type==='seq')return `<div class="seq" id="seq">${shuf(C.seq.items).map(it=>`<div class="stub" data-k="${esc(it.k)}"><span class="grip" aria-hidden="true">⠿</span>${esc(it.t)}<span class="mv"><button data-m="-1" aria-label="Move up">▲</button><button data-m="1" aria-label="Move down">▼</button></span></div>`).join('')}</div>`;
   if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with six lettered pins">${wheelsHTML(C.map.months)}`;
-  if(p.type==='padlock')return wheelsHTML(C.padlock.labels);
+  if(p.type==='padlock')return `<div class="tagnote"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="3" y="5" width="15" height="20" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="22" y="3" width="15" height="20" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="2" transform="rotate(8 29 13)"/><path d="M7 11h7M7 15h7M7 19h5" stroke="currentColor" stroke-width="1.5"/></svg><span>${esc(p.note)}</span></div>`+wheelsHTML(C.padlock.labels);
   if(p.type==='conn')return `<div class="grid4" id="cg"></div><div class="mist" id="mist"></div><div class="row"><button class="btn ghost" id="shf">Shuffle</button><button class="btn ghost" id="des">Deselect</button><button class="btn" id="sub" style="flex:1">Submit</button></div>`;
   if(p.type==='phone')return `<div class="clue"><div class="num">Call ${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div>
     <div class="handset"><div class="screen"><small id="pst">Enter a number</small><div id="pnum" class="pnum"></div></div>

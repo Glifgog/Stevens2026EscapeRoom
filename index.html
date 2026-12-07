@@ -18,7 +18,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2{font-family:"Zilla Slab",Georgia,serif;font-weight:300;line-height:1.08;text-wrap:balance;margin:0}
 .tag{font-family:Oswald,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--acc)}
-button,input{font:inherit;font-size:16px;color:inherit}
+button,input{font:inherit;font-size:16px;color:inherit;touch-action:manipulation}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -28,9 +29,10 @@ button,input{font:inherit;font-size:16px;color:inherit}
 .snow{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,light-dark(#e4d8c3,#2a3a42) 1.6px,transparent 2px),radial-gradient(circle,light-dark(#ece3d3,#22313a) 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:0 0,25px 31px}
 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin-bottom:16px;position:relative}
 header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px;white-space:nowrap}
-.orn{display:flex;gap:4px}
-.orn span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1.5px dashed var(--line);font:500 15px Oswald,sans-serif}
-.orn span.on{border:0;background:var(--acc);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.orn{display:flex;gap:2px;align-items:flex-start}
+.orn svg{width:30px;height:45px;display:block}
+.orn .on svg{animation:swing 2.4s ease-in-out infinite;transform-origin:50% 8%}
+@keyframes swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);position:relative}
 .card h2{font-size:clamp(28px,8vw,38px);margin:4px 0 10px}
 .photo{display:block;width:100%;border-radius:10px;border:6px solid #fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);margin:6px 0 16px}
@@ -53,8 +55,7 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 <div class="wrap">
   <header><b>A Year to Remember</b><div class="orn" id="orn" aria-label="Letters found"></div></header>
   <main id="app"><div class="card"><p class="muted">Loading the year…</p></div></main>
-  <p class="muted" style="text-align:center;margin-top:22px"><span id="saved"></span> <button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button></p>
-  <p class="muted" style="text-align:center;font-size:13px">Prototype built on the draft letter — puzzles will change.</p>
+  <p class="muted" style="text-align:center;margin-top:22px"><button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button></p>
 </div>
 
 <style>
@@ -77,7 +78,8 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .pencil{color:var(--acc);font-family:"Zilla Slab",serif;font-style:italic}
 .seq{display:grid;gap:8px;margin-top:6px}
 .stub{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 6px 8px 10px;border-radius:10px;background:var(--paper);border-left:6px dotted var(--acc);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:15.5px;line-height:1.3}
-.stub.drag{box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transform:scale(1.02);position:relative;z-index:2}
+.stub{position:relative;will-change:transform}
+.stub.drag{box-shadow:0 14px 28px -10px rgba(0,0,0,.5);z-index:3;cursor:grabbing}
 .grip{color:var(--soft);font-size:20px}
 .mv{margin-left:auto;display:flex;flex-direction:column;gap:2px}.mv button{width:36px;height:24px;border:0;border-radius:6px;background:var(--card);cursor:pointer;font-size:12px;color:var(--ink)}
 .map{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 6px}
@@ -113,9 +115,12 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 
 <style>
 /* Strands */
-.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.hintbtn{--fill:0%;min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);color:var(--ink);font-weight:500;cursor:pointer;background:linear-gradient(90deg,var(--gold) var(--fill),transparent var(--fill))}
+.hintbtn:disabled{opacity:1;color:var(--soft);border-color:var(--line);cursor:default}
+.hintbtn:not(:disabled){background:var(--gold);color:#1d2a26;border-color:#1d2a26}
 .cur{min-height:34px;font:500 24px Oswald,sans-serif;letter-spacing:.12em;text-align:center;margin-top:6px}
-.board{position:relative;margin:4px auto 6px;max-width:340px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board{position:relative;margin:4px auto 6px;max-width:340px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;position:relative}
 .cell{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:500 clamp(19px,5.6vw,25px) Oswald,sans-serif;position:relative}
@@ -130,10 +135,11 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .slots{display:flex;gap:5px;justify-content:center;margin:16px 0}
 .slots span{width:38px;height:50px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;font:500 24px Oswald,sans-serif}
 .tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
-.tiles button{width:44px;height:50px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:500 24px Oswald,sans-serif;cursor:pointer}
+.tiles button{width:44px;height:68px;border:0;background:none;padding:0;cursor:pointer}.tiles button svg{width:100%;height:100%;display:block}
 .tiles button:disabled{opacity:.2}
 .reveal{text-align:center}
-.reveal .big{width:110px;height:110px;margin:10px auto;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:500 60px Oswald,sans-serif;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);animation:pop .5s ease-out}
+.reveal .big{width:120px;margin:6px auto 10px;animation:drop .7s cubic-bezier(.3,1.5,.6,1)}.reveal .big svg{display:block;width:100%}
+@keyframes drop{from{transform:translateY(-60px) rotate(-12deg);opacity:0}}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .code{display:inline-block;font:500 22px Oswald,sans-serif;letter-spacing:.12em;padding:6px 14px;border:1.5px dashed var(--pine);border-radius:8px;color:var(--pine)}
 </style>
@@ -148,27 +154,45 @@ const STAGES=[
  {type:'map',    tag:'A folded road map',        title:'Four months, four letters', flav:''},
  {type:'padlock',tag:'A small padlock',          title:'Three wheels, three words', flav:'Spin the wheels.'},
  {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Some of these belong together.'},
- {type:'phone',  tag:'An old phone',             title:'Imagine the letter is a phone', flav:'Call the number. Listen carefully.'},
+ {type:'phone',  tag:'An old phone',             title:'Imagine the holiday letter is a phone', flav:'Call the number. Listen carefully.'},
  {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
  {type:'cipher', tag:'Found in the envelope',    title:'A folded scrap of paper', flav:'Someone started decoding it, then gave up.'},
  {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:'Pinch to zoom in.'},
- {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Put the letters we gave you in order.'}
+ {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Tap the ornaments in order to spell the word.'}
 ];
-const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k3b.jpg'];  // 3-6-1-3: March, June, January, March
+const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k3b.jpg'];  // 3-6-1-3: March (monument), June (coral top), January (spire), March (blossoms)
 
 const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
 const un=b=>decodeURIComponent(escape(atob(b)));
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app=$('#app');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const KEY='stevens2026-escape-v4';
+const KEY='stevens2026-escape-final';
 const fresh=()=>({started:false,stage:0,solved:false,hints:{},conn:[],strands:[],bonus:[],credits:0,shint:null});
 let S=fresh();
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(fresh(),v);}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='Progress saved on this device.';}catch(e){$('#saved').textContent='';}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const R=C.rewards;
 
-function orn(){const n=S.started?S.stage+(S.solved&&S.stage<R.length?1:0):0;$('#orn').innerHTML=R.map((l,i)=>`<span class="${i<n?'on':''}">${i<n?l:''}</span>`).join('');}
+/* ---------- cartoon tree ornaments ---------- */
+const OD=[{s:'round',c:'#d8262f',p:'zig'},{s:'onion',c:'#eab21f',p:'flakes'},{s:'drop',c:'#1f9ad6',p:'dots'},{s:'round',c:'#e4559a',p:'stripes'},
+          {s:'drop',c:'#2f9e4a',p:'zig'},{s:'onion',c:'#f08a1c',p:'dots'},{s:'round',c:'#c22f36',p:'bow'},{s:'drop',c:'#8a4fd0',p:'flakes'}];
+const OS={round:'M4 50a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z',onion:'M30 21C49 28 58 46 52 62C47 74 36 78 30 87C24 78 13 74 8 62C2 46 11 28 30 21Z',drop:'M30 21C42 30 46 48 42 64C39 76 33 81 30 89C27 81 21 76 18 64C14 48 18 30 30 21Z'};
+let oid=0;
+function ornSVG(i,letter,on){const d=OD[i%OD.length],id='o'+(oid++),k='#1b1b1b';
+  if(!on)return `<svg viewBox="0 0 60 92" aria-hidden="true"><circle cx="30" cy="7" r="4" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="22" y="11" width="16" height="10" rx="2" fill="none" stroke="var(--line)" stroke-width="2"/><path d="${OS[d.s]}" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="4 4"/></svg>`;
+  let pat='';
+  if(d.p==='zig')pat=[38,60].map(y=>`<path d="M0 ${y}${Array.from({length:10},(_,j)=>` l3 -4 l3 4`).join('')}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`).join('');
+  if(d.p==='dots')pat=[[20,36],[38,36],[29,48],[17,58],[41,58],[29,70],[23,80],[36,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/>`).join('');
+  if(d.p==='flakes')pat=[[20,40],[40,44],[28,58],[18,70],[40,70],[30,80]].map(([x,y])=>`<g stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M${x-4} ${y}h8M${x} ${y-4}v8M${x-3} ${y-3}l6 6M${x+3} ${y-3}l-6 6"/></g>`).join('');
+  if(d.p==='stripes')pat=[34,44,56,66].map(y=>`<rect x="0" y="${y}" width="60" height="4" fill="#fff" opacity=".85"/>`).join('');
+  if(d.p==='bow')pat=`<rect x="27" y="20" width="6" height="72" fill="#fff"/><rect x="0" y="47" width="60" height="6" fill="#fff"/><path d="M30 50c-9-9-15-4-11 1s11-1 11-1zM30 50c9-9 15-4 11 1s-11-1-11-1z" fill="#fff" stroke="${k}" stroke-width="1.4"/>`;
+  return `<svg viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="${id}"><path d="${OS[d.s]}"/></clipPath></defs>
+   <circle cx="30" cy="7" r="4" fill="none" stroke="#c8961e" stroke-width="2.2"/><rect x="21" y="11" width="18" height="11" rx="2.5" fill="#f2b632" stroke="${k}" stroke-width="2"/><path d="M24 13v7M28 13v7M32 13v7M36 13v7" stroke="#c8961e" stroke-width="1.2"/>
+   <path d="${OS[d.s]}" fill="${d.c}"/><g clip-path="url(#${id})">${pat}<ellipse cx="20" cy="38" rx="6" ry="10" fill="#fff" opacity=".3" transform="rotate(25 20 38)"/></g>
+   <path d="${OS[d.s]}" fill="none" stroke="${k}" stroke-width="2.6"/>
+   ${letter?`<text x="30" y="${d.s==='round'?60:62}" text-anchor="middle" font-family="Oswald,Arial,sans-serif" font-weight="600" font-size="27" fill="#fff" stroke="${k}" stroke-width="3.2" paint-order="stroke">${letter}</text>`:''}</svg>`;}
+function orn(){const n=S.started?S.stage+(S.solved&&S.stage<R.length?1:0):0;$('#orn').innerHTML=R.map((l,i)=>`<span class="${i<n?'on':''}">${ornSVG(i,i<n?l:'',i<n)}</span>`).join('');}
 function hintsHTML(){const n=S.hints[S.stage]||0,hs=C.hints[S.stage];
   return `<div class="hints">${hs.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(un(x))}</p>`).join('')}${n<3?`<button class="btn ghost" id="hint">${n===2?'Show the solution':'Need a hint?'}</button>`:''}</div>`;}
 
@@ -189,14 +213,11 @@ function wheels(symbols,count,random){
 
 function intro(){
   app.innerHTML=`<div class="card"><span class="tag">From the Stevens family</span>
-  <h2>Our 2026 got scrambled. Can you put it back together?</h2>
+  <h2>Our 2026 got scrambled. Can you crack the code?</h2>
   <img class="photo" src="img/cover.jpg" alt="Our family at a lighthouse">
-  <p>Keep our letter handy. We tucked a few things inside it this year, and nothing comes with instructions.</p>
-  <p class="muted">Progress saves on this phone. You’ll also get a resume code after each puzzle in case you switch devices.</p>
-  <button class="btn wide" id="go">Open the envelope</button>
-  <div class="row"><input type="text" id="rc" placeholder="Have a resume code?" autocomplete="off" style="flex:1"><button class="btn ghost" id="rcgo">Resume</button></div><div class="fb" id="rcfb"></div></div>`;
+  <p>Keep our holiday letter handy. We tucked a few things inside it this year, and nothing comes with instructions.</p>
+  <button class="btn wide" id="go">Start Cracking the Code</button></div>`;
   $('#go').onclick=()=>{S=fresh();S.started=true;save();render();};
-  $('#rcgo').onclick=()=>{const st=C.resume[h($('#rc').value)];if(st){S=fresh();S.started=true;S.stage=st;save();render();}else{const f=$('#rcfb');f.className='fb bad';f.textContent='That code doesn’t match. Check the spelling.';}};
 }
 
 function body(p){
@@ -209,10 +230,10 @@ function body(p){
     <div class="pad">${[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']].map(([d,l])=>`<button class="pk" data-k="${d}">${d}<small>${l}</small></button>`).join('')}</div>
     <div class="pact"><span></span><button class="call" id="call" aria-label="Call">✆</button><button class="del" id="del" aria-label="Delete">⌫</button></div></div>
     <div id="after" hidden><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off"><button class="btn ghost" id="trs" style="margin-top:10px;min-height:38px;font-size:14px">Can’t listen? Show what was said</button><p class="muted" id="trt" hidden></p></div>`;
-  if(p.type==='strands')return `<div class="sbar"><span class="muted" id="sc"></span><span class="meter" id="meter"></span></div><div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div>`;
-  if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
+  if(p.type==='strands')return `<div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div><div class="sbar"><button class="hintbtn" id="sh">Hint</button><span class="muted" id="sc"></span></div><p class="muted" style="font-size:14px;margin:8px 0 0">Find other words with 4+ letters to fill the hint button.</p>`;
+  if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the holiday letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
   if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div>${wheelsHTML(['1','2','3'])}`;
-  if(p.type==='final')return `<div class="slots" id="slots">${R.map(()=>'<span></span>').join('')}</div><div class="tiles">${R.map((l,i)=>`<button data-t="${i}">${l}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Clear</button></div>`;
+  if(p.type==='final')return `<div class="slots" id="slots">${R.map(()=>'<span></span>').join('')}</div><div class="tiles">${R.map((l,i)=>`<button data-t="${i}" aria-label="${l}">${ornSVG(i,l,true)}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Clear</button></div>`;
 }
 const needsCheck=t=>['seq','map','cipher','padlock','phone','diff'].includes(t);
 
@@ -244,14 +265,22 @@ function bind(p){
 }
 
 function dragList(list){
-  let drag=null;
-  const move=(el,dir)=>{const sib=dir<0?el.previousElementSibling:el.nextElementSibling;if(!sib)return;dir<0?list.insertBefore(el,sib):list.insertBefore(sib,el);};
+  let drag=null,startY=0,startTop=0;
+  const flip=(fn)=>{const sibs=[...list.children].filter(c=>c!==drag),before=new Map(sibs.map(c=>[c,c.getBoundingClientRect().top]));fn();
+    sibs.forEach(c=>{const d=before.get(c)-c.getBoundingClientRect().top;if(!d)return;c.style.transition='none';c.style.transform=`translateY(${d}px)`;void c.offsetHeight;c.style.transition='transform .18s ease';c.style.transform='';});};
+  const move=(el,dir)=>{const sib=dir<0?el.previousElementSibling:el.nextElementSibling;if(!sib)return;flip(()=>{dir<0?list.insertBefore(el,sib):list.insertBefore(sib,el);});};
   list.querySelectorAll('.mv button').forEach(b=>b.onclick=e=>{e.stopPropagation();move(b.closest('.stub'),+b.dataset.m);});
-  list.addEventListener('pointerdown',e=>{const el=e.target.closest('.stub');if(!el||e.target.closest('.mv'))return;drag=el;el.classList.add('drag');el.setPointerCapture(e.pointerId);});
-  list.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();
-    const over=[...list.children].find(c=>{if(c===drag)return false;const r=c.getBoundingClientRect();return e.clientY>r.top&&e.clientY<r.bottom;});
-    if(over){const r=over.getBoundingClientRect();list.insertBefore(drag,e.clientY<r.top+r.height/2?over:over.nextElementSibling);}});
-  const end=()=>{if(drag)drag.classList.remove('drag');drag=null;};
+  const follow=y=>{drag.style.transform=`translateY(${y-startY-(drag.offsetTop-startTop)}px) scale(1.03)`;};
+  list.addEventListener('pointerdown',e=>{const el=e.target.closest('.stub');if(!el||e.target.closest('.mv'))return;drag=el;startY=e.clientY;startTop=el.offsetTop;
+    el.classList.add('drag');el.style.transition='none';el.setPointerCapture(e.pointerId);});
+  list.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();follow(e.clientY);
+    const mid=startTop+(e.clientY-startY)+drag.offsetHeight/2;   // where the card's centre is, in list layout terms
+    for(let guard=0;guard<12;guard++){const nx=drag.nextElementSibling,pv=drag.previousElementSibling;
+      if(nx&&mid>nx.offsetTop+nx.offsetHeight/2){flip(()=>list.insertBefore(nx,drag));continue;}
+      if(pv&&mid<pv.offsetTop+pv.offsetHeight/2){flip(()=>list.insertBefore(drag,pv));continue;}
+      break;}
+    follow(e.clientY);});
+  const end=()=>{if(!drag)return;const el=drag;drag=null;el.classList.remove('drag');el.style.transition='transform .2s ease';el.style.transform='';};
   list.addEventListener('pointerup',end);list.addEventListener('pointercancel',end);
 }
 
@@ -299,55 +328,57 @@ function conn(){
 
 /* ---------- Strands: drag to spell, lines between letters, bonus words earn hints ---------- */
 function strands(){
-  const W=6,grid=C.strands.grid.join(''),WORDS=C.strands.words,span=C.strands.span,BONUS=new Set(C.strands.bonus),total=Object.keys(WORDS).length;
-  const cells=$$('.cell'),svg=$('#lines'),bd=$('#bd'),ro=new ResizeObserver(()=>draw());let path=[],down=false,dragged=false,tapLast=false;
+  const W=6,grid=C.strands.grid.join(''),WORDS=C.strands.words,span=C.strands.span,BONUS=new Set(C.strands.bonus),total=Object.keys(WORDS).length,SHOW=C.strands.show||{};
+  const cells=$$('.cell'),svg=$('#lines'),bd=$('#bd'),ro=new ResizeObserver(()=>{geo();draw();});
+  let path=[],down=false,dragged=false,tapLast=false,C0=[],pitch=40,last=null;
   const owner=()=>{const o={};S.strands.forEach(w=>WORDS[w].forEach(i=>o[i]=w));return o;};
   const adj=(a,b)=>a!==b&&Math.abs((a/W|0)-(b/W|0))<=1&&Math.abs(a%W-b%W)<=1;
-  const ctr=i=>{const r=cells[i].getBoundingClientRect(),b=bd.getBoundingClientRect();return [r.left-b.left+r.width/2,r.top-b.top+r.height/2];};
-  const line=(ids,col,w)=>ids.length<2?'':`<polyline points="${ids.map(i=>ctr(i).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function geo(){const b=bd.getBoundingClientRect();C0=cells.map(c=>{const r=c.getBoundingClientRect();return [r.left-b.left+r.width/2,r.top-b.top+r.height/2];});pitch=C0.length>1?C0[1][0]-C0[0][0]:40;}
+  const line=(ids,col,w)=>ids.length<2?'':`<polyline points="${ids.map(i=>C0[i].join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   function draw(){if(!bd.isConnected){ro.disconnect();return;}const o=owner(),hw=S.shint&&!S.strands.includes(S.shint.w)?S.shint:null;
-    cells.forEach((c,i)=>{c.className='cell'+(o[i]?(o[i]===span?' span':' found'):'')+(path.includes(i)?' sel':'')+(hw&&!o[i]&&WORDS[hw.w].includes(i)?(hw.lvl>1?' hint pulse':' hint'):'');
-      c.style.animationDelay=hw&&hw.lvl>1&&WORDS[hw.w].includes(i)?(WORDS[hw.w].indexOf(i)*0.18)+'s':'';});
-    if(hw&&hw.lvl>1)cells.forEach(c=>{if(c.classList.contains('pulse'))c.style.animationDuration=(WORDS[hw.w].length*0.18+0.9)+'s';});
-    svg.innerHTML=S.strands.map(w=>line(WORDS[w],w===span?'#e2b93b':'#7ea7dc',10)).join('')+line(path,'var(--soft)',10);
+    cells.forEach((c,i)=>{const inH=hw&&!o[i]&&WORDS[hw.w].includes(i);c.className='cell'+(o[i]?(o[i]===span?' span':' found'):'')+(path.includes(i)?' sel':'')+(inH?(hw.lvl>1?' hint pulse':' hint'):'');
+      c.style.animationDelay=inH&&hw.lvl>1?(WORDS[hw.w].indexOf(i)*0.18)+'s':'';c.style.animationDuration=inH&&hw.lvl>1?(WORDS[hw.w].length*0.18+0.9)+'s':'';});
+    svg.innerHTML=S.strands.map(w=>line(WORDS[w],w===span?'#e2b93b':'#7ea7dc',pitch*0.22)).join('')+line(path,'var(--soft)',pitch*0.22);
     $('#cur').textContent=path.map(i=>grid[i]).join('');
-    $('#sc').textContent=`${S.strands.length} of ${total} theme words`;
-    const k=Math.min(S.credits,3);$('#meter').innerHTML=`<i class="${k>0?'on':''}"></i><i class="${k>1?'on':''}"></i><i class="${k>2?'on':''}"></i><button class="btn ghost" id="sh" style="min-height:36px;padding:0 12px;font-size:14px" ${S.credits>=3?'':'disabled'}>Hint</button>`;
-    $('#sh').onclick=useHint;}
+    $('#sc').textContent=`${S.strands.length} of ${total} theme words found`;
+    const k=Math.min(S.credits,3),hb=$('#sh');hb.disabled=S.credits<3;hb.style.setProperty('--fill',(k/3*100)+'%');}
   function useHint(){if(S.credits<3)return;S.credits-=3;
     if(S.shint&&!S.strands.includes(S.shint.w)&&S.shint.lvl<2)S.shint.lvl=2;
     else{const left=Object.keys(WORDS).filter(w=>!S.strands.includes(w));const w=left.find(x=>x!==span)||left[0];S.shint={w,lvl:1};}
-    save();draw();say(S.shint.lvl>1?'Watch the order the letters light up.':'One theme word is outlined.',true);}
+    save();draw();say(S.shint.lvl>1?'Watch the order the letters light up.':'The letters of one theme word are circled.',true);}
+  $('#sh').onclick=useHint;
   function submit(){const word=path.map(i=>grid[i]).join('');
-    if(path.length<2){return;}
+    if(path.length<2){path=[];draw();return;}
     const hit=Object.keys(WORDS).find(w=>!S.strands.includes(w)&&WORDS[w].length===path.length&&WORDS[w].every((x,k)=>x===path[k]));
-    if(hit){S.strands.push(hit);if(S.shint&&S.shint.w===hit)S.shint=null;say(hit===span?'That’s the theme word!':'Theme word found.',true);
-      if(S.strands.length===total)setTimeout(win,1000);}
+    if(hit){S.strands.push(hit);if(S.shint&&S.shint.w===hit)S.shint=null;say(hit===span?`${SHOW[hit]||hit}: that’s the theme!`:`${SHOW[hit]||hit} found.`,true);
+      if(S.strands.length===total)setTimeout(win,1100);}
     else if(word.length<4)say('Too short.');
-    else if(Object.keys(WORDS).includes(word))say('Right word, wrong path. Try another route.');
-    else if(BONUS.has(word)){if(S.bonus.includes(word))say('Already found.');else{S.bonus.push(word);S.credits++;say(`${word} is a word, not a theme word. +1 hint credit.`,true);}}
+    else if(BONUS.has(word)){if(S.bonus.includes(word))say('Already found.');else{S.bonus.push(word);S.credits++;say(`${word} is a word, but not a theme word. Hint meter +1.`,true);}}
     else say('Not in our word list.');
     path=[];save();draw();}
-  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y),c=el&&el.closest('.cell');if(!c)return null;const r=c.getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);return Math.hypot(dx,dy)<r.width*0.42?+c.dataset.i:null;};
-  bd.addEventListener('pointerdown',e=>{const i=cellAt(e.clientX,e.clientY);if(i==null||owner()[i])return;bd.setPointerCapture(e.pointerId);down=true;dragged=false;tapLast=false;
-    const last=path[path.length-1];
-    if(i===last)tapLast=true;else if(path.length&&adj(last,i)&&!path.includes(i))path.push(i);else path=[i];draw();});
-  bd.addEventListener('pointermove',e=>{if(!down)return;const i=cellAt(e.clientX,e.clientY);if(i==null||owner()[i])return;const last=path[path.length-1];
-    if(i===last)return;
+  const hitAt=(x,y)=>{let best=-1,bd2=1e9;for(let i=0;i<C0.length;i++){const dx=x-C0[i][0],dy=y-C0[i][1],d=dx*dx+dy*dy;if(d<bd2){bd2=d;best=i;}}return Math.sqrt(bd2)<pitch*0.46?best:null;};
+  const local=e=>{const b=bd.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top];};
+  const visit=i=>{if(i==null||owner()[i])return;const lastI=path[path.length-1];if(i===lastI)return;
     if(path.length>1&&i===path[path.length-2]){path.pop();dragged=true;tapLast=false;draw();return;}
-    if(!path.includes(i)&&adj(last,i)){path.push(i);dragged=true;tapLast=false;draw();}});
+    if(!path.includes(i)&&adj(lastI,i)){path.push(i);dragged=true;tapLast=false;draw();}};
+  bd.addEventListener('pointerdown',e=>{geo();const [x,y]=local(e),i=hitAt(x,y);if(i==null||owner()[i])return;e.preventDefault();bd.setPointerCapture(e.pointerId);down=true;dragged=false;tapLast=false;last=[x,y];
+    const lastI=path[path.length-1];
+    if(i===lastI)tapLast=true;else if(path.length&&adj(lastI,i)&&!path.includes(i))path.push(i);else path=[i];draw();});
+  bd.addEventListener('pointermove',e=>{if(!down)return;e.preventDefault();
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of (evs.length?evs:[e])){const [x,y]=local(ev),dx=x-last[0],dy=y-last[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(pitch/5)));
+      for(let k=1;k<=n;k++)visit(hitAt(last[0]+dx*k/n,last[1]+dy*k/n));last=[x,y];}});
   const up=()=>{if(!down)return;down=false;if(dragged||tapLast)submit();};
   bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',()=>{down=false;});
-  ro.observe(bd);
-  draw();
+  ro.observe(bd);geo();draw();
 }
 
 function solved(){
   const i=S.stage;
   if(i===STAGES.length-1){app.innerHTML=`<div class="card reveal"><span class="tag">You escaped 2026!</span><h2>May the world find peace.</h2>
     <img class="photo" src="img/dec.jpg" alt="December sunset over the water"><p>Thank you for spending some time with our year. We wish you all the best for 2027.</p><p><b>— Rob, Katja, Kayla &amp; Mina</b></p></div>`;return;}
-  app.innerHTML=`<div class="card reveal"><span class="tag">It opens!</span><h2>An ornament falls out</h2><div class="big">${R[i]}</div>
-    <p class="muted">Resume code if you stop here:</p><p><span class="code">${esc(C.codes[i])}</span></p>
+  app.innerHTML=`<div class="card reveal"><span class="tag">It opens!</span><h2>An ornament falls out</h2><div class="big">${ornSVG(i,R[i],true)}</div>
+    <p class="muted">Hang on to it. You’ll need it at the end.</p>
     <button class="btn wide" id="nx">Keep going</button></div>`;
   $('#nx').onclick=()=>{S.stage++;S.solved=false;save();render();window.scrollTo(0,0);};
 }
@@ -355,7 +386,7 @@ function solved(){
 function render(){orn();if(!S.started)intro();else if(S.solved)solved();else puzzle();}
 let armed=false;
 $('#reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';setTimeout(()=>{armed=false;e.target.textContent='Start over';},3000);return;}
-  try{localStorage.removeItem(KEY);}catch(x){}S=fresh();armed=false;e.target.textContent='Start over';$('#saved').textContent='';render();};
+  try{localStorage.removeItem(KEY);}catch(x){}S=fresh();armed=false;e.target.textContent='Start over';render();};
 if(S.started)save();
 render();
 }

@@ -134,8 +134,17 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .meter{display:flex;align-items:center;gap:8px}
 .meter i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--acc)}
 .meter i.on{background:var(--acc)}
-.slots{display:flex;gap:5px;justify-content:center;margin:16px 0}
-.slots span{width:38px;height:50px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;font:500 24px Oswald,sans-serif}
+.tree{position:relative;max-width:320px;margin:4px auto 0;aspect-ratio:300/330}
+.treesvg{position:absolute;inset:0;width:100%;height:100%}
+.tor{position:absolute;width:13%;aspect-ratio:60/92;transform:translate(-50%,-30%);border:0;background:none;padding:0;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.tor svg{width:100%;height:100%;display:block;pointer-events:none}
+.tor.lifted{opacity:.25}
+.dragorn{position:fixed;width:44px;height:68px;z-index:50;pointer-events:none;transform:scale(1.15) rotate(-6deg);filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.dragorn svg{width:100%;height:100%}
+.slots{display:flex;gap:4px;justify-content:center;margin:14px 0 0}
+.slots span{position:relative;flex:0 1 40px;height:66px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;background:var(--bg)}
+.slots span.over{border-color:var(--acc);background:var(--paper)}
+.slots .tor.in{position:static;width:100%;height:100%;transform:none}
 .tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tiles button{width:44px;height:68px;border:0;background:none;padding:0;cursor:pointer}.tiles button svg{width:100%;height:100%;display:block}
 .tiles button:disabled{opacity:.2}
@@ -155,12 +164,12 @@ const STAGES=[
  {type:'seq',    tag:'A stack of old ticket stubs', title:'Put our year back in order', flav:'Drag them into place.'},
  {type:'map',    tag:'A folded road map',        title:'Four months, four letters', flav:''},
  {type:'padlock',tag:'A small padlock',          title:'Three wheels, two sides, three things to count', flav:''},
- {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Some of these belong together.'},
+ {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Create four groups of four!'},
  {type:'phone',  tag:'An old phone',             title:'Imagine the holiday letter is a phone', flav:'Call the number. Listen carefully.'},
- {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
+ {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words.'},
  {type:'cipher', tag:'Found in the envelope',    title:'A folded scrap of paper', flav:'Someone started decoding it, then gave up.'},
- {type:'diff',   tag:'Three familiar photos',    title:'Something’s not right here', flav:'Pinch to zoom in.'},
- {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Tap the ornaments in order to spell the word.'}
+ {type:'diff',   tag:'Three familiar photos',    title:'How many ways things have changed', flav:''},
+ {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Drag the ornaments off the tree into the boxes to spell the word.'}
 ];
 const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k3b.jpg'];  // 3-6-1-3: March (monument), June (coral top), January (spire), March (blossoms)
 
@@ -224,18 +233,20 @@ function intro(){
 
 function body(p){
   if(p.type==='seq')return `<div class="seq" id="seq">${shuf(C.seq.items).map(it=>`<div class="stub" data-k="${esc(it.k)}"><span class="grip" aria-hidden="true">⠿</span>${esc(it.t)}<span class="mv"><button data-m="-1" aria-label="Move up">▲</button><button data-m="1" aria-label="Move down">▼</button></span></div>`).join('')}</div>`;
-  if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with six lettered pins">${wheelsHTML(C.map.months)}`;
+  if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with lettered pins">${wheelsHTML(C.map.months)}`;
   if(p.type==='padlock')return wheelsHTML(C.padlock.labels);
   if(p.type==='conn')return `<div class="grid4" id="cg"></div><div class="mist" id="mist"></div><div class="row"><button class="btn ghost" id="shf">Shuffle</button><button class="btn ghost" id="des">Deselect</button><button class="btn" id="sub" style="flex:1">Submit</button></div>`;
-  if(p.type==='phone')return `<div class="clue"><div class="num">Call ${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div>
+  if(p.type==='phone')return `<div class="clue"><div class="num">Call ${esc(C.phone.prefix)}<span style="color:var(--acc)">ABCD</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${'ABCD'[i]}"><span class="badge">${'ABCD'[i]}</span></figure>`).join('')}</div></div>
     <div class="handset"><div class="screen"><small id="pst">Enter a number</small><div id="pnum" class="pnum"></div></div>
     <div class="pad">${[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']].map(([d,l])=>`<button class="pk" data-k="${d}">${d}<small>${l}</small></button>`).join('')}</div>
     <div class="pact"><span></span><button class="call" id="call" aria-label="Call">✆</button><button class="del" id="del" aria-label="Delete">⌫</button></div></div>
     <div id="after" hidden><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off"><button class="btn ghost" id="trs" style="margin-top:10px;min-height:38px;font-size:14px">Can’t listen? Show what was said</button><p class="muted" id="trt" hidden></p></div>`;
   if(p.type==='strands')return `<div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div><div class="sbar"><button class="hintbtn" id="sh">Hint</button><span class="muted" id="sc"></span></div><p class="muted" style="font-size:14px;margin:8px 0 0">Find other words with 4+ letters to fill the hint button.</p>`;
   if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the holiday letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
-  if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div>${wheelsHTML(['1','2','3'])}`;
-  if(p.type==='final')return `<div class="slots" id="slots">${R.map(()=>'<span></span>').join('')}</div><div class="tiles">${R.map((l,i)=>`<button data-t="${i}" aria-label="${l}">${ornSVG(i,l,true)}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Clear</button></div>`;
+  if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${'ABC'[i]}"><span class="badge">${'ABC'[i]}</span></figure>`).join('')}</div>${wheelsHTML(['A','B','C'])}`;
+  if(p.type==='final'){const spots=shuf(TREE_SPOTS).slice(0,R.length);
+    return `<div class="tree" id="tree">${TREE_SVG}${R.map((l,i)=>`<button class="tor" data-t="${i}" aria-label="Ornament ${l}" style="left:${spots[i][0]}%;top:${spots[i][1]}%">${ornSVG(i,l,true)}</button>`).join('')}</div>
+    <div class="slots" id="slots">${R.map((_,k)=>`<span data-s="${k}"></span>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Put them all back</button></div>`;}
 }
 const needsCheck=t=>['seq','map','cipher','padlock','phone','diff'].includes(t);
 
@@ -255,15 +266,12 @@ function bind(p){
   if(p.type==='cipher')$('#chk').onclick=()=>check($('#ans').value,C.cipher.ans);
   if(p.type==='phone')phone();
   if(p.type==='seq'){dragList($('#seq'));$('#chk').onclick=()=>check($$('#seq .stub').map(x=>x.dataset.k).join('-'),C.seq.ans);}
-  if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,true);$('#chk').onclick=()=>check(get(),C.map.ans);}
+  if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,false);$('#chk').onclick=()=>check(get(),C.map.ans);}
   if(p.type==='padlock'){const get=wheels('0123456789'.split(''),C.padlock.labels.length,false);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
-  if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,true);$('#chk').onclick=()=>check(get(),C.diff.ans);}
+  if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,false);$('#chk').onclick=()=>check(get(),C.diff.ans);}
   if(p.type==='conn')conn();
   if(p.type==='strands')strands();
-  if(p.type==='final'){const slots=$$('#slots span'),tiles=$$('.tiles button');let w=[];
-    const draw=()=>{slots.forEach((s,i)=>s.textContent=w[i]!=null?R[w[i]]:'');tiles.forEach((t,i)=>t.disabled=w.includes(i));};
-    tiles.forEach((t,i)=>t.onclick=()=>{w.push(i);draw();if(w.length===R.length){h(w.map(j=>R[j]).join(''))===C.finalAns?win():bad('Not that word. Clear and try again.');}});
-    $('#clr').onclick=()=>{w=[];draw();$('#fb').textContent='';};}
+  if(p.type==='final')finale();
 }
 
 function dragList(list){
@@ -313,6 +321,33 @@ function phone(){
   $('#chk').onclick=()=>{aud.pause();check($('#ans').value,C.phone.ans);};
   show();
 }
+/* ---------- finale: drag ornaments off the tree into the boxes ---------- */
+const TREE_SPOTS=[[50,31],[41,42],[59,41],[34,54],[50,52],[66,55],[27,68],[43,66],[58,67],[73,69],[35,80],[51,79],[66,81]];
+const TREE_SVG=`<svg viewBox="0 0 300 330" class="treesvg" aria-hidden="true">
+ <path d="M150 18l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="#f2b632" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+ <rect x="134" y="282" width="32" height="38" rx="4" fill="#7a4a2a" stroke="#1b1b1b" stroke-width="3"/>
+ <path d="M150 62L222 152H192L250 222H210L276 290H24L90 222H50L108 152H78Z" fill="#2f7d47" stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M96 140Q150 170 206 138M70 214Q150 250 232 210M48 280Q150 300 254 278" fill="none" stroke="#f2d06b" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/></svg>`;
+function finale(){
+  const slots=$$('#slots span'),tree=$('#tree'),orns=$$('.tor'),fill=Array(R.length).fill(null);
+  const home=new Map(orns.map(o=>[o,{left:o.style.left,top:o.style.top}]));
+  const place=(o,k)=>{if(fill[k]!=null)return false;const old=fill.indexOf(+o.dataset.t);if(old>-1)fill[old]=null;fill[k]=+o.dataset.t;slots[k].appendChild(o);o.classList.add('in');o.style.left='';o.style.top='';return true;};
+  const back=o=>{const k=fill.indexOf(+o.dataset.t);if(k>-1)fill[k]=null;o.classList.remove('in');tree.appendChild(o);Object.assign(o.style,home.get(o));};
+  const check=()=>{if(fill.every(x=>x!=null)){h(fill.map(j=>R[j]).join(''))===C.finalAns?setTimeout(win,500):bad('Not that word yet. Drag ornaments to rearrange them.');}else $('#fb').textContent='';};
+  orns.forEach(o=>{let sx,sy,moved=false,ghost=null;
+    o.addEventListener('pointerdown',e=>{e.preventDefault();o.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;moved=false;});
+    o.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.hypot(dx,dy)>6){moved=true;ghost=o.cloneNode(true);ghost.classList.add('dragorn');document.body.appendChild(ghost);o.classList.add('lifted');}
+      if(ghost){ghost.style.left=(e.clientX-22)+'px';ghost.style.top=(e.clientY-34)+'px';slots.forEach(s=>s.classList.toggle('over',s===document.elementFromPoint(e.clientX,e.clientY)?.closest('#slots span')));}});
+    o.addEventListener('pointerup',e=>{if(sx==null)return;sx=null;o.classList.remove('lifted');slots.forEach(s=>s.classList.remove('over'));
+      if(ghost){ghost.remove();ghost=null;const sl=document.elementFromPoint(e.clientX,e.clientY)?.closest('#slots span');
+        if(sl){const k=+sl.dataset.s;if(fill[k]!=null&&fill[k]!==+o.dataset.t){back(orns[fill[k]]);}place(o,k);} else if(o.classList.contains('in'))back(o);}
+      else{ if(o.classList.contains('in'))back(o); else{const k=fill.indexOf(null);if(k>-1)place(o,k);} }
+      check();});
+    o.addEventListener('pointercancel',()=>{sx=null;if(ghost){ghost.remove();ghost=null;}o.classList.remove('lifted');});});
+  $('#clr').onclick=()=>{orns.forEach(back);$('#fb').textContent='';};
+}
+
 function conn(){
   const G=C.connections.groups;let sel=[],miss=0,order=shuf(G.flatMap(g=>g.items));
   const draw=()=>{const done=S.conn,left=order.filter(x=>!done.some(gi=>G[gi].items.includes(x)));

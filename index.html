@@ -154,7 +154,7 @@ const C=window.CONTENT;
 const STAGES=[
  {type:'seq',    tag:'A stack of old ticket stubs', title:'Put our year back in order', flav:'Drag them into place.'},
  {type:'map',    tag:'A folded road map',        title:'Four months, four letters', flav:''},
- {type:'padlock',tag:'A small padlock',          title:'Three wheels, three words', flav:'',note:'Count on both sides of the holiday letter'},
+ {type:'padlock',tag:'A small padlock',          title:'Three wheels, two sides, three things to count', flav:''},
  {type:'conn',   tag:'A box of souvenirs',       title:'Sixteen things from our 2026', flav:'Some of these belong together.'},
  {type:'phone',  tag:'An old phone',             title:'Imagine the holiday letter is a phone', flav:'Call the number. Listen carefully.'},
  {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words. Lift to try.'},
@@ -225,7 +225,7 @@ function intro(){
 function body(p){
   if(p.type==='seq')return `<div class="seq" id="seq">${shuf(C.seq.items).map(it=>`<div class="stub" data-k="${esc(it.k)}"><span class="grip" aria-hidden="true">⠿</span>${esc(it.t)}<span class="mv"><button data-m="-1" aria-label="Move up">▲</button><button data-m="1" aria-label="Move down">▼</button></span></div>`).join('')}</div>`;
   if(p.type==='map')return `<img class="map" src="img/usmap.svg" alt="Map of the US with six lettered pins">${wheelsHTML(C.map.months)}`;
-  if(p.type==='padlock')return `<div class="tagnote"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="3" y="5" width="15" height="20" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="2"/><rect x="22" y="3" width="15" height="20" rx="1.5" fill="#fff" stroke="currentColor" stroke-width="2" transform="rotate(8 29 13)"/><path d="M7 11h7M7 15h7M7 19h5" stroke="currentColor" stroke-width="1.5"/></svg><span>${esc(p.note)}</span></div>`+wheelsHTML(C.padlock.labels);
+  if(p.type==='padlock')return wheelsHTML(C.padlock.labels);
   if(p.type==='conn')return `<div class="grid4" id="cg"></div><div class="mist" id="mist"></div><div class="row"><button class="btn ghost" id="shf">Shuffle</button><button class="btn ghost" id="des">Deselect</button><button class="btn" id="sub" style="flex:1">Submit</button></div>`;
   if(p.type==='phone')return `<div class="clue"><div class="num">Call ${esc(C.phone.prefix)}<span style="color:var(--acc)">????</span></div><div class="keys">${KEYS.map((k,i)=>`<figure><img src="${k}" alt="Close-up ${i+1}"><span class="badge">${i+1}</span></figure>`).join('')}</div></div>
     <div class="handset"><div class="screen"><small id="pst">Enter a number</small><div id="pnum" class="pnum"></div></div>
@@ -256,7 +256,7 @@ function bind(p){
   if(p.type==='phone')phone();
   if(p.type==='seq'){dragList($('#seq'));$('#chk').onclick=()=>check($$('#seq .stub').map(x=>x.dataset.k).join('-'),C.seq.ans);}
   if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,true);$('#chk').onclick=()=>check(get(),C.map.ans);}
-  if(p.type==='padlock'){const get=wheels('0123456789'.split(''),C.padlock.labels.length,true);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
+  if(p.type==='padlock'){const get=wheels('0123456789'.split(''),C.padlock.labels.length,false);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
   if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,true);$('#chk').onclick=()=>check(get(),C.diff.ans);}
   if(p.type==='conn')conn();
   if(p.type==='strands')strands();

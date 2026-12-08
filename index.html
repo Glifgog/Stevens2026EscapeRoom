@@ -136,15 +136,19 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .meter i.on{background:var(--acc)}
 .tree{position:relative;max-width:320px;margin:4px auto 0;aspect-ratio:300/330}
 .treesvg{position:absolute;inset:0;width:100%;height:100%}
-.tor{position:absolute;width:13%;aspect-ratio:60/92;transform:translate(-50%,-30%);border:0;background:none;padding:0;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.tor{position:absolute;width:13%;aspect-ratio:60/92;transform:translate(-50%,-30%) rotate(var(--tilt,0deg));transform-origin:50% 5%;border:0;background:none;padding:0;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
 .tor svg{width:100%;height:100%;display:block;pointer-events:none}
 .tor.lifted{opacity:.25}
 .dragorn{position:fixed;width:44px;height:68px;z-index:50;pointer-events:none;transform:scale(1.15) rotate(-6deg);filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .dragorn svg{width:100%;height:100%}
-.slots{display:flex;gap:4px;justify-content:center;margin:14px 0 0}
-.slots span{position:relative;flex:0 1 40px;height:66px;border-radius:9px;border:2px dashed var(--line);display:grid;place-items:center;background:var(--bg)}
-.slots span.over{border-color:var(--acc);background:var(--paper)}
-.slots .tor.in{position:static;width:100%;height:100%;transform:none}
+.slots{display:flex;gap:6px;justify-content:center;margin:34px 0 0}
+.slots span{--pc:#c22f36;--rb:#f2d06b;position:relative;flex:0 1 38px;height:44px;border:2px solid #1b1b1b;border-radius:4px;background:var(--pc);box-shadow:inset 0 -7px 0 rgba(0,0,0,.18)}
+.slots span.p1{--pc:#2f7d47}.slots span.p2{--pc:#1f6fb2}.slots span.p3{--pc:#eab21f;--rb:#c22f36}
+.slots span::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:7px;transform:translateX(-50%);background:var(--rb);border-inline:1.5px solid #1b1b1b}
+.slots span::after{content:"";position:absolute;left:50%;top:-16px;width:30px;height:17px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 17'%3E%3Cpath d='M15 13C9 3 2 2 2 8s7 6 13 5zM15 13C21 3 28 2 28 8s-7 6-13 5z' fill='%23f2d06b' stroke='%231b1b1b' stroke-width='1.6'/%3E%3Ccircle cx='15' cy='13' r='3' fill='%23f2d06b' stroke='%231b1b1b' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.slots span.p3::after{filter:hue-rotate(-45deg) saturate(2.2) brightness(.8)}
+.slots span.over{box-shadow:inset 0 -7px 0 rgba(0,0,0,.18),0 0 0 3px var(--acc)}
+.slots .tor.in{position:absolute;left:50%;top:-30px;width:42px;height:64px;transform:translateX(-50%);z-index:2}
 .tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tiles button{width:44px;height:68px;border:0;background:none;padding:0;cursor:pointer}.tiles button svg{width:100%;height:100%;display:block}
 .tiles button:disabled{opacity:.2}
@@ -169,7 +173,7 @@ const STAGES=[
  {type:'strands',tag:'A page of letters',        title:'Where did 2026 take us?', flav:'Drag across letters to spell words.'},
  {type:'cipher', tag:'Found in the envelope',    title:'A folded scrap of paper', flav:'Someone started decoding it, then gave up.'},
  {type:'diff',   tag:'Three familiar photos',    title:'How many ways things have changed', flav:''},
- {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Drag the ornaments off the tree into the boxes to spell the word.'}
+ {type:'final',  tag:'Finale',                   title:'Eight ornaments, one word', flav:'Drag the ornaments off the tree onto the presents to spell the word.'}
 ];
 const KEYS=['img/k3.jpg','img/k6.jpg','img/k1.jpg','img/k3b.jpg'];  // 3-6-1-3: March (monument), June (coral top), January (spire), March (blossoms)
 
@@ -244,9 +248,9 @@ function body(p){
   if(p.type==='strands')return `<div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div><div class="sbar"><button class="hintbtn" id="sh">Hint</button><span class="muted" id="sc"></span></div><p class="muted" style="font-size:14px;margin:8px 0 0">Find other words with 4+ letters to fill the hint button.</p>`;
   if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the holiday letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
   if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${'ABC'[i]}"><span class="badge">${'ABC'[i]}</span></figure>`).join('')}</div>${wheelsHTML(['A','B','C'])}`;
-  if(p.type==='final'){const spots=shuf(TREE_SPOTS).slice(0,R.length);
-    return `<div class="tree" id="tree">${TREE_SVG}${R.map((l,i)=>`<button class="tor" data-t="${i}" aria-label="Ornament ${l}" style="left:${spots[i][0]}%;top:${spots[i][1]}%">${ornSVG(i,l,true)}</button>`).join('')}</div>
-    <div class="slots" id="slots">${R.map((_,k)=>`<span data-s="${k}"></span>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Put them all back</button></div>`;}
+  if(p.type==='final'){const spots=treeSpots(R.length);
+    return `<div class="tree" id="tree">${TREE_SVG}${R.map((l,i)=>`<button class="tor" data-t="${i}" aria-label="Ornament ${l}" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--tilt:${spots[i][2]}deg">${ornSVG(i,l,true)}</button>`).join('')}</div>
+    <div class="slots" id="slots">${R.map((_,k)=>`<span class="p${k%4}" data-s="${k}"></span>`).join('')}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="clr">Put them all back</button></div>`;}
 }
 const needsCheck=t=>['seq','map','cipher','padlock','phone','diff'].includes(t);
 
@@ -322,7 +326,14 @@ function phone(){
   show();
 }
 /* ---------- finale: drag ornaments off the tree into the boxes ---------- */
-const TREE_SPOTS=[[50,31],[41,42],[59,41],[34,54],[50,52],[66,55],[27,68],[43,66],[58,67],[73,69],[35,80],[51,79],[66,81]];
+/* scatter ornaments organically: random points inside the tree outline, kept apart from each other */
+function treeSpots(n){
+  for(let attempt=0;attempt<200;attempt++){const pts=[];let tries=0;
+    while(pts.length<n&&tries<3000){tries++;const y=105+Math.random()*160,hw=(y-62)/(290-62)*126*0.78,x=150+(Math.random()*2-1)*hw;
+      if(pts.every(([px,py])=>Math.hypot(px-x,(py-y)*1.15)>50))pts.push([x,y]);}
+    if(pts.length===n)return shuf(pts).map(([x,y])=>[x/300*100,y/330*100,Math.round(Math.random()*16-8)]);}
+  return Array.from({length:n},(_,i)=>[30+(i%4)*13,35+Math.floor(i/4)*25,0]);
+}
 const TREE_SVG=`<svg viewBox="0 0 300 330" class="treesvg" aria-hidden="true">
  <path d="M150 18l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="#f2b632" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
  <rect x="134" y="282" width="32" height="38" rx="4" fill="#7a4a2a" stroke="#1b1b1b" stroke-width="3"/>

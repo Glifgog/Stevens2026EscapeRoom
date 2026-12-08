@@ -78,6 +78,7 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .note{background:var(--paper);border-radius:4px;padding:22px 18px;transform:rotate(-1deg);box-shadow:0 8px 18px -10px rgba(0,0,0,.45);font:500 22px/1.9 Oswald,sans-serif;letter-spacing:.06em;text-align:center;margin:8px 4px 16px}
 .note .scrawl{display:block;font:italic 300 19px/1.3 "Zilla Slab",serif;letter-spacing:0;margin-bottom:10px;color:var(--soft)}
 .pencil{color:var(--acc);font-family:"Zilla Slab",serif;font-style:italic}
+.ring{display:inline-block;width:.32em;height:.32em;border:2px solid currentColor;border-radius:50%;margin:0 .32em;vertical-align:.18em}
 .seq{display:grid;gap:8px;margin-top:6px}
 .stub{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 6px 8px 10px;border-radius:10px;background:var(--paper);border-left:6px dotted var(--acc);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:15.5px;line-height:1.3}
 .stub{position:relative;will-change:transform}
@@ -247,7 +248,7 @@ function body(p){
     <div class="pact"><span></span><button class="call" id="call" aria-label="Call">✆</button><button class="del" id="del" aria-label="Delete">⌫</button></div></div>
     <div id="after" hidden><input type="text" id="ans" placeholder="What did you hear?" autocomplete="off"><button class="btn ghost" id="trs" style="margin-top:10px;min-height:38px;font-size:14px">Can’t listen? Show what was said</button><p class="muted" id="trt" hidden></p></div>`;
   if(p.type==='strands')return `<div class="cur" id="cur"></div><div class="board" id="bd"><svg id="lines"></svg><div class="cells">${C.strands.grid.join('').split('').map((ch,i)=>`<div class="cell" data-i="${i}">${ch}</div>`).join('')}</div></div><div class="sbar"><button class="hintbtn" id="sh">Hint</button><span class="muted" id="sc"></span></div><p class="muted" style="font-size:14px;margin:8px 0 0">Find other words with 4+ letters to fill the hint button.</p>`;
-  if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the holiday letter</span>${C.cipher.codes.map((c,i)=>esc(c)+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
+  if(p.type==='cipher')return `<div class="note"><span class="scrawl">Find the letters within the holiday letter</span>${C.cipher.codes.map((c,i)=>c.split('\u25e6').map(x=>esc(x.trim())).join('<i class="ring" aria-label="then"></i>')+(i===0?` <span class="pencil">= ${esc(C.cipher.first)}</span>`:'')).join('<br>')}</div><input type="text" id="ans" placeholder="What does it say?" autocomplete="off">`;
   if(p.type==='diff')return `<div class="stack">${C.diff.photos.map((src,i)=>`<figure><img class="photo" src="${src}" alt="Photo ${'ABC'[i]}"><span class="badge">${'ABC'[i]}</span></figure>`).join('')}</div>${wheelsHTML(['A','B','C'])}`;
   if(p.type==='final'){const spots=TREE_FIXED;
     return `<div class="tree" id="tree">${TREE_SVG}${R.map((l,i)=>`<button class="tor" data-t="${i}" aria-label="Ornament ${l}" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--tilt:${spots[i][2]}deg">${ornSVG(i,l,true)}</button>`).join('')}</div>

@@ -75,6 +75,7 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .cyl{position:relative;width:100%;max-width:66px;height:138px;border-radius:12px;overflow:hidden;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;background:linear-gradient(#0d1513,#2b3a35 22%,#43544e 50%,#2b3a35 78%,#0d1513);color:#f3efe6;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
 .cyl span{position:absolute;left:0;right:0;height:46px;display:grid;place-items:center;font:500 34px Oswald,sans-serif;transition:transform .14s ease-out}
 .cyl .p{top:0;opacity:.35;transform:scaleY(.7)}.cyl .c{top:46px}.cyl .n{top:92px;opacity:.35;transform:scaleY(.7)}
+.cyl.ok{box-shadow:inset 0 0 0 3px #3fbf6a}.cyl.ok .c{color:#5fe08a}
 .cyl::after{content:"";position:absolute;left:0;right:0;top:44px;height:50px;border-block:2px solid rgba(217,87,42,.8);pointer-events:none}
 </style>
 
@@ -242,14 +243,20 @@ function wheelsHTML(labels){return `<div class="lockwrap"><div class="shackle"><
 function wheels(symbols,count,random){
   const v=Array.from({length:count},()=>random?Math.floor(Math.random()*symbols.length):0),N=symbols.length;
   const draw=i=>{const c=$$('.cyl')[i];c.querySelector('.p').textContent=symbols[(v[i]-1+N)%N];c.querySelector('.c').textContent=symbols[v[i]];c.querySelector('.n').textContent=symbols[(v[i]+1)%N];c.setAttribute('aria-valuetext',symbols[v[i]]);};
-  const step=(i,d)=>{v[i]=(v[i]+d+N)%N;draw(i);SFX.click();};
+  const step=(i,d)=>{v[i]=(v[i]+d+N)%N;draw(i);SFX.click();$$('.cyl')[i].classList.remove('ok');};
   $$('.cyl').forEach((c,i)=>{draw(i);let y0=null,moved=false;
     c.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;c.setPointerCapture(e.pointerId);});
     c.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>=30){step(i,dy>0?-1:1);y0=e.clientY;moved=true;}});
     c.addEventListener('pointerup',e=>{if(y0!=null&&!moved){const r=c.getBoundingClientRect(),y=e.clientY-r.top;if(y<r.height/3)step(i,-1);else if(y>r.height*2/3)step(i,1);}y0=null;});
     c.addEventListener('pointercancel',()=>{y0=null;});
     c.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){step(i,-1);e.preventDefault();}if(e.key==='ArrowDown'){step(i,1);e.preventDefault();}});});
-  return ()=>v.map(x=>symbols[x]).join('');
+  const get=()=>v.map(x=>symbols[x]).join('');get.vals=()=>v.map(x=>symbols[x]);return get;
+}
+/* counting locks: on a wrong guess, wheels that are already right turn green */
+function countCheck(get,data,prefix){
+  if(h(get())===data.ans)return win();
+  let right=0;get.vals().forEach((val,i)=>{const ok=h(prefix+i+val)===data.per[i];$$('.cyl')[i].classList.toggle('ok',ok);if(ok)right++;});
+  bad(right?`Not quite. ${right===1?'The green number is':'The green numbers are'} right.`:'Not quite. Count again.');
 }
 
 function intro(){
@@ -299,8 +306,8 @@ function bind(p){
   if(p.type==='phone')phone();
   if(p.type==='seq'){dragList($('#seq'));$('#chk').onclick=()=>check($$('#seq .stub').map(x=>x.dataset.k).join('-'),C.seq.ans);}
   if(p.type==='map'){const get=wheels(C.map.letters.slice().sort(),C.map.months.length,false);$('#chk').onclick=()=>check(get(),C.map.ans);}
-  if(p.type==='padlock'){const get=wheels(['1','2','3','4','5','6','7','8','9','10'],C.padlock.labels.length,false);$('#chk').onclick=()=>check(get(),C.padlock.ans);}
-  if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,false);$('#chk').onclick=()=>check(get(),C.diff.ans);}
+  if(p.type==='padlock'){const get=wheels(['1','2','3','4','5','6','7','8','9','10'],C.padlock.labels.length,false);$('#chk').onclick=()=>countCheck(get,C.padlock,'PADLOCK');}
+  if(p.type==='diff'){const get=wheels('0123456789'.split(''),3,false);$('#chk').onclick=()=>countCheck(get,C.diff,'DIFF');}
   if(p.type==='conn')conn();
   if(p.type==='strands')strands();
   if(p.type==='final')finale();

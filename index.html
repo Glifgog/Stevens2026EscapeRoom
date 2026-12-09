@@ -59,7 +59,7 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 <div class="wrap">
   <header><b>A Year to Remember</b><div class="orn" id="orn" aria-label="Letters found"></div></header>
   <main id="app"><div class="card"><p class="muted">Loading the year…</p></div></main>
-  <p class="muted" style="text-align:center;margin-top:22px"><button class="btn ghost" id="snd" style="min-height:36px;padding:0 14px;font-size:14px"></button> <button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button></p>
+  <p class="muted" style="text-align:center;margin-top:22px"><button class="btn ghost" id="snd" style="min-height:36px;width:44px;padding:0"></button> <button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button></p>
 </div>
 
 <style>
@@ -160,6 +160,8 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .tiles button{width:44px;height:68px;border:0;background:none;padding:0;cursor:pointer}.tiles button svg{width:100%;height:100%;display:block}
 .tiles button:disabled{opacity:.2}
 .reveal{text-align:center}
+.spell{display:flex;justify-content:center;gap:2px;margin:0 0 14px}
+.spell span{flex:0 1 38px;animation:drop .7s cubic-bezier(.3,1.5,.6,1) both}.spell svg{width:100%;display:block}
 .reveal .big{width:120px;margin:6px auto 10px;animation:drop .7s cubic-bezier(.3,1.5,.6,1)}.reveal .big svg{display:block;width:100%}
 @keyframes drop{from{transform:translateY(-60px) rotate(-12deg);opacity:0}}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
@@ -462,7 +464,9 @@ function strands(){
 
 function solved(){
   const i=S.stage;
-  if(i===STAGES.length-1){app.innerHTML=`<div class="card reveal"><span class="tag">You escaped 2026!</span><h2>May the world find peace.</h2>
+  if(i===STAGES.length-1){const used=[],word=[...'GRATEFUL'].map(ch=>{const k=R.findIndex((l,j)=>l===ch&&!used.includes(j));used.push(k);return k;});
+    $('#orn').innerHTML='';
+    app.innerHTML=`<div class="card reveal"><div class="spell" aria-label="GRATEFUL">${word.map((k,n)=>`<span style="animation-delay:${n*.09}s">${ornSVG(k,R[k],true)}</span>`).join('')}</div><span class="tag">You escaped 2026!</span><h2>May the world find peace.</h2>
     <img class="photo" src="img/dec.jpg" alt="December sunset over the water"><p>Thank you for spending some time with our year. We wish you all the best for 2027.</p><p><b>— Rob, Katja, Kayla &amp; Mina</b></p></div>`;return;}
   app.innerHTML=`<div class="card reveal"><span class="tag">It opens!</span><h2>An ornament falls out</h2><div class="big">${ornSVG(i,R[i],true)}</div>
     <p class="muted">Hang on to it. You’ll need it at the end.</p>
@@ -471,7 +475,9 @@ function solved(){
 }
 
 function render(){orn();if(!S.started)intro();else if(S.solved)solved();else puzzle();}
-const sndLabel=()=>{$('#snd').textContent=MUTED?'Sound: off':'Sound: on';};sndLabel();
+const SPK='<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
+const sndLabel=()=>{const b=$('#snd');b.setAttribute('aria-label',MUTED?'Sound is off. Turn sound on':'Sound is on. Turn sound off');b.title=MUTED?'Sound off':'Sound on';
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${SPK}${MUTED?'<path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>'}</svg>`;};sndLabel();
 $('#snd').onclick=()=>{MUTED=!MUTED;try{localStorage.setItem('escape-muted',MUTED?'1':'0');}catch(e){}sndLabel();if(!MUTED)SFX.chime(false);};
 let armed=false;
 $('#reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';setTimeout(()=>{armed=false;e.target.textContent='Start over';},3000);return;}

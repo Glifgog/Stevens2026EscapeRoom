@@ -12,7 +12,7 @@
    PICTURE: each puzzle is one object (ticket stubs, road map, padlock, souvenirs, phone, letter grid, note, photos)
    COLOUR and TYPE: snow white + pine ink + December-sunset orange; Zilla Slab titles, Oswald tags, Jost body
    LAYOUT: one phone-width column; eight ornaments collect scrambled letters for the finale */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#2c3a40);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#22302f);--blue:#a8c6ee;--gold:#f3d36b}
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#465860);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#2d3e3d);--blue:#a8c6ee;--gold:#f3d36b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -92,10 +92,10 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .mv{margin-left:auto;display:flex;flex-direction:column;gap:2px}.mv button{width:36px;height:24px;border:0;border-radius:6px;background:var(--card);cursor:pointer;font-size:12px;color:var(--ink)}
 .map{display:block;width:100%;border-radius:12px;border:1px solid var(--line);margin:4px 0 6px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
-.tile{min-height:70px;border-radius:10px;border:0;background:var(--bg);font:500 15px/1.12 Oswald,sans-serif;letter-spacing:.02em;padding:4px 3px;cursor:pointer;color:var(--ink);white-space:normal;overflow-wrap:normal;hyphens:manual;overflow:hidden}
+.tile{min-height:70px;border-radius:10px;border:1px solid light-dark(#e1dbcf,#5d7078);background:light-dark(#efeadf,#3e5057);font:500 15px/1.12 Oswald,sans-serif;letter-spacing:.02em;padding:4px 3px;cursor:pointer;color:var(--ink);white-space:normal;overflow-wrap:normal;hyphens:manual;overflow:hidden}
 .tile.long{font-size:clamp(12.5px,3.7vw,14px);letter-spacing:0}
 .tile.xlong{font-size:clamp(12.5px,3.7vw,14px)}
-.tile.sel{background:var(--ink);color:var(--card)}
+.tile.sel{background:light-dark(#1d2a26,#f3efe6);color:light-dark(#fff,#16211f);border-color:transparent}
 .solved{grid-column:1/-1;border-radius:10px;padding:10px;text-align:center;font:500 14px Oswald,sans-serif;color:#1d2a26}
 .solved small{display:block;font:400 14px Jost,sans-serif}
 .g0{background:var(--gold)}.g1{background:#9fd3a6}.g2{background:var(--blue)}.g3{background:#d3a8e0}

@@ -400,7 +400,7 @@ function finale(){
   $('#clr').onclick=()=>{orns.forEach(back);$('#fb').textContent='';};
 }
 
-const SOFT={COMMENCEMENT:'COMMENCE\u00adMENT',LIGHTHOUSE:'LIGHT\u00adHOUSE',CATHEDRAL:'CATHE\u00adDRAL',ROCHESTER:'ROCH\u00adESTER',THOUSAND:'THOU\u00adSAND',SYRACUSE:'SYRA\u00adCUSE',HAMILTON:'HAMIL\u00adTON',MONUMENT:'MONU\u00adMENT'};
+const SOFT={SALUTATORIAN:'SALUTA\u00adTORIAN',COMMENCEMENT:'COMMENCE\u00adMENT',LIGHTHOUSE:'LIGHT\u00adHOUSE',CATHEDRAL:'CATHE\u00adDRAL',ROCHESTER:'ROCH\u00adESTER',THOUSAND:'THOU\u00adSAND',SYRACUSE:'SYRA\u00adCUSE',HAMILTON:'HAMIL\u00adTON',MONUMENT:'MONU\u00adMENT'};
 function conn(){
   const G=C.connections.groups;let sel=[],miss=0,order=shuf(G.flatMap(g=>g.items));
   const draw=()=>{const done=S.conn,left=order.filter(x=>!done.some(gi=>G[gi].items.includes(x)));

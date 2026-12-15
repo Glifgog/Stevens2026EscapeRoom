@@ -44,7 +44,7 @@ header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px;white-spa
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn:focus-visible,input:focus-visible,.tile:focus-visible,.cyl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .muted{color:var(--soft);font-size:16px}
-.muted.small{font-size:13px;margin:10px 0 0;text-align:center}
+.statsnote{font-size:12px;color:var(--soft);opacity:.75;text-align:center;margin:6px 0 0}
 .fb{min-height:24px;margin-top:10px;font-weight:500}
 .fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -61,7 +61,7 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 <div class="wrap">
   <header><b>A Year to Remember</b><div class="orn" id="orn" aria-label="Letters found"></div></header>
   <main id="app"><div class="card"><p class="muted">Loading the year…</p></div></main>
-  <div class="foot"><span></span><button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button><button class="btn ghost" id="snd" style="min-height:36px;width:44px;padding:0;justify-self:end"></button></div>
+  <div class="foot"><span></span><button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start over</button><button class="btn ghost" id="snd" style="min-height:36px;width:44px;padding:0;justify-self:end"></button></div><p class="statsnote">Anonymous play stats on</p>
 </div>
 
 <style>
@@ -287,7 +287,7 @@ function intro(){
   <h2>Our 2026 got scrambled. Can you crack the code?</h2>
   <img class="photo" src="img/cover.jpg" alt="Our family at a lighthouse">
   <p>Keep our holiday letter handy. We tucked a few things inside it this year, and nothing comes with instructions.</p>
-  <button class="btn wide" id="go">Start Cracking the Code</button><p class="muted small">We count anonymous play stats (puzzle times and state).</p></div>`;
+  <button class="btn wide" id="go">Start Cracking the Code</button></div>`;
   $('#go').onclick=()=>{S=fresh();S.started=true;save();T.start();render();};
 }
 

@@ -199,7 +199,7 @@ let S=fresh();
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(fresh(),v);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 // Anonymous play stats -> Google Sheet (Apps Script web app). Off while ENDPOINT is empty.
-const ENDPOINT='';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbykowr1vSQo5GvT3R6NHG1ecLTOslLm1V2giM1xbCPClmg2ZVdXzmFFf7R99LnlgkvEyA/exec';
 const PNAMES=['Ticket stubs','Road map','Padlock','Connections','Phone','Strands','Folded scrap','Spot the change','Finale'];
 const T=(()=>{const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
   const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)?'Android':'Other';

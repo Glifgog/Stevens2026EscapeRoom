@@ -44,6 +44,7 @@ header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px;white-spa
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn:focus-visible,input:focus-visible,.tile:focus-visible,.cyl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .muted{color:var(--soft);font-size:16px}
+.muted.small{font-size:13px;margin:10px 0 0;text-align:center}
 .fb{min-height:24px;margin-top:10px;font-weight:500}
 .fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -197,6 +198,25 @@ const fresh=()=>({started:false,stage:0,solved:false,hints:{},conn:[],strands:[]
 let S=fresh();
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v)S=Object.assign(fresh(),v);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+// Anonymous play stats -> Google Sheet (Apps Script web app). Off while ENDPOINT is empty.
+const ENDPOINT='';
+const PNAMES=['Ticket stubs','Road map','Padlock','Connections','Phone','Strands','Folded scrap','Spot the change','Finale'];
+const T=(()=>{const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
+  const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)?'Android':'Other';
+  let pid=ls('escape-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);ls('escape-pid',pid);}
+  let seen={};try{seen=JSON.parse(ls('escape-seen'))||{};}catch(e){}
+  let loc=ls('escape-loc'),locP=null;
+  const where=()=>loc!==null?Promise.resolve(loc):(locP=locP||fetch('https://free.freeipapi.com/api/v1/json').then(r=>r.json()).then(j=>{loc=String((j.countryCode==='US'?j.regionName:j.countryName)||'').slice(0,40);ls('escape-loc',loc);return loc;}).catch(()=>''));
+  const send=(ev,o={})=>{if(!ENDPOINT)return;const i=o.i;where().then(l=>{try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({pid,ev,n:i==null?'':i+1,name:i==null?'':PNAMES[i],sec:o.sec==null?'':Math.round(o.sec),detail:o.detail==null?'':String(o.detail),dev,loc:l})}).catch(()=>{});}catch(e){}});};
+  const keep=()=>ls('escape-seen',JSON.stringify(seen));
+  return{
+    start(){seen={t0:Date.now()};keep();send('start');},
+    view(i){if(seen[i])return;seen[i]=Date.now();keep();send('view',{i});},
+    hint(i,n){send('hint',{i,detail:n});},
+    wrong(i){send('wrong',{i});},
+    solve(i){const t=Date.now();send('solve',{i,sec:seen[i]?(t-seen[i])/1000:null});if(i===PNAMES.length-1)send('finish',{sec:seen.t0?(t-seen.t0)/1000:null});}
+  };})();
 const R=C.rewards;
 
 /* ---------- cartoon tree ornaments ---------- */
@@ -267,8 +287,8 @@ function intro(){
   <h2>Our 2026 got scrambled. Can you crack the code?</h2>
   <img class="photo" src="img/cover.jpg" alt="Our family at a lighthouse">
   <p>Keep our holiday letter handy. We tucked a few things inside it this year, and nothing comes with instructions.</p>
-  <button class="btn wide" id="go">Start Cracking the Code</button></div>`;
-  $('#go').onclick=()=>{S=fresh();S.started=true;save();render();};
+  <button class="btn wide" id="go">Start Cracking the Code</button><p class="muted small">We count anonymous play stats (puzzle times and state).</p></div>`;
+  $('#go').onclick=()=>{S=fresh();S.started=true;save();T.start();render();};
 }
 
 function body(p){
@@ -294,14 +314,14 @@ function puzzle(){
   const p=STAGES[S.stage];
   app.innerHTML=`<div class="card" id="pc"><div class="cardtop"><span class="tag">${esc(p.tag)}</span><button class="hintpill" id="hint"></button></div><h2>${esc(p.title)}</h2>${p.flav?`<p class="muted">${esc(p.flav)}</p>`:''}<div id="hw">${hintsHTML()}</div>${body(p)}
    ${needsCheck(p.type)?'<div class="row"><button class="btn wide" id="chk">Try it</button></div>':''}<div class="fb" id="fb" role="status"></div></div>`;
-  bindHints();bind(p);
+  bindHints();bind(p);T.view(S.stage);
 }
 function bindHints(){const b=$('#hint');if(!b)return;const lab=hintLabel();b.hidden=!lab;
   b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${lab}`;
-  b.onclick=()=>{S.hints[S.stage]=(S.hints[S.stage]||0)+1;save();$('#hw').innerHTML=hintsHTML();bindHints();};}
+  b.onclick=()=>{S.hints[S.stage]=(S.hints[S.stage]||0)+1;save();T.hint(S.stage,S.hints[S.stage]);$('#hw').innerHTML=hintsHTML();bindHints();};}
 function say(msg,good){const fb=$('#fb');fb.className='fb '+(good?'good':'bad');fb.textContent=msg;}
-function bad(msg){say(msg||'Nothing happens. Look again.');const c=$('#pc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
-function win(){S.solved=true;save();render();window.scrollTo(0,0);SFX.jingle();}
+function bad(msg){if(msg!=='Enter something first.'&&msg!=='Pick four.')T.wrong(S.stage);say(msg||'Nothing happens. Look again.');const c=$('#pc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');}
+function win(){if(!S.solved)T.solve(S.stage);S.solved=true;save();render();window.scrollTo(0,0);SFX.jingle();}
 function check(v,ans){if(!String(v).trim())return bad('Enter something first.');h(v)===ans?win():bad();}
 
 function bind(p){
@@ -356,7 +376,7 @@ function phone(){
       aud.onended=()=>{hang();st('Call ended');$('#after').hidden=false;};
       $('#after').hidden=false;
     }else{
-      st('Calling…');tone(913.8,0,.27,0.3);tone(1370.6,0,.27,0.6);tone(1776.7,0,.38,0.9);
+      T.wrong(S.stage);st('Calling…');tone(913.8,0,.27,0.3);tone(1370.6,0,.27,0.6);tone(1776.7,0,.38,0.9);
       setTimeout(()=>st('The number you have dialed is not in service.'),1400);}
   };
   $('#trs').onclick=()=>{const t=$('#trt');t.hidden=false;t.textContent='“'+un(C.phone.transcript)+'”';$('#trs').hidden=true;};

@@ -186,7 +186,7 @@ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app
 
 /* ---------- anonymous play stats -> the same Google Sheet as the escape room ("Case Events" tab) ---------- */
 const ENDPOINT='https://script.google.com/macros/s/AKfycbykowr1vSQo5GvT3R6NHG1ecLTOslLm1V2giM1xbCPClmg2ZVdXzmFFf7R99LnlgkvEyA/exec';
-const T_ORDER=['open','a1','a2','a3','b1','b2','b3','accuse'],T_NAMES=['Note on the cake stand','A: Note under the door','A: Rob’s alibi','A: Note in the mailbox','B: The recipe card','B: The coded note','B: Back of the recipe card','Accusation'];
+const T_ORDER=['open','a1','a2','a3','b1','b2','b3','accuse'],T_NAMES=['Note by the cake stand','A: Note under the door','A: Rob’s alibi','A: Note in the mailbox','B: The recipe card','B: The coded note','B: Back of the recipe card','Accusation'];
 const T=(()=>{const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
   const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)?'Android':'Other';
   let pid=ls('escape-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);ls('escape-pid',pid);}
@@ -243,7 +243,7 @@ const CITIES=[['NEWORLEANS','New Orleans'],['LANCASTER','Lancaster'],['DAYTON','
 const PLACES=[['OREGON','Oregon'],['SOUTHDAKOTA','South Dakota'],['COLORADO','Colorado'],['NEWORLEANS','New Orleans']];
 const PATH_A=['a1','a2','a3'],PATH_B=['b1','b2','b3'];
 const STEPS={
-  open:{tag:'Thanksgiving night',title:'Note on the cake stand',
+  open:{tag:'Thanksgiving night',title:'Note by the cake stand',
     hints:['Which month had a big meal and a football win?','Read the November paragraph closely. Who was home?','November. Everyone was home for Thanksgiving, so mark all four.']},
   a1:{tag:'Lead A · The Keeper’s Notes · 1 of 3',title:'Note under the door',
     hints:['Which month mentions a holiday weekend and a new job?','Read September: who moved where? In the letter, “we” means Rob and Katja.','September, Dayton. Rob, Katja and Mina were there. Kayla wasn’t.']},

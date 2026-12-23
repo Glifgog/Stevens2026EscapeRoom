@@ -33,11 +33,13 @@ header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* top of a puzzle card: back link + hint pill, as in the escape room */
 .cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ib{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none;flex-shrink:0}
-.ib svg{width:30px;height:30px}
-.ib.q{border-color:var(--acc);color:var(--acc);font-size:24px;font-weight:700;font-family:inherit;line-height:1}
+.ib{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:54px;padding:0;border:0;background:none;color:var(--soft);font:inherit;font-size:12px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ib .ic{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.ib .ic svg{width:30px;height:30px}
+.ib.q .ic{border-color:var(--acc);color:var(--acc);font-size:24px;font-weight:700;line-height:1}
+.tagic{width:26px;height:26px;vertical-align:-7px;margin-right:8px;color:var(--ink)}
 .ib[hidden]{display:none}
-.ibs{display:inline-flex;gap:10px}
+.ibs{display:inline-flex;gap:8px}
 .hints{margin:2px 0 14px;display:grid;gap:8px}
 .hints p{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:16px}
 .hints p b{color:var(--acc);font-weight:500}
@@ -288,9 +290,10 @@ const NOTES=()=>[
 /* ---------- small pieces ---------- */
 const hintLabel=k=>{const n=S.hints[k]||0;return n>=3?'':n===2?'Show the solution':n===1?'Another hint?':'Need a hint?';};
 const hintsHTML=k=>{const n=S.hints[k]||0;return n?`<div class="hints">${STEPS[k].hints.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(x)}</p>`).join('')}</div>`:'';};
-const backBtn=`<button class="ib" id="back" aria-label="Back to the case board">${ICON_BOARD}</button>`;
-const fileBtn=`<a class="ib" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)">${ICON_FOLDER}</a>`;
-function cardTop(k){return `<div class="cardtop">${backBtn}<span class="ibs">${fileBtn}${has(k)?'':`<button class="ib q" id="hint" aria-label="${hintLabel(k)}"${hintLabel(k)?'':' hidden'}>?</button>`}</span></div>
+const backBtn=`<button class="ib" id="back" aria-label="Back to the case board"><span class="ic">${ICON_BOARD}</span>Board</button>`;
+const fileBtn=`<a class="ib" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)"><span class="ic">${ICON_FOLDER}</span>Case file</a>`;
+const HINT_IC='?';
+function cardTop(k){return `<div class="cardtop">${backBtn}<span class="ibs">${fileBtn}${has(k)?'':`<button class="ib q" id="hint" aria-label="${hintLabel(k)}"${hintLabel(k)?'':' hidden'}><span class="ic">${HINT_IC}</span>Hint</button>`}</span></div>
   <h2>${esc(STEPS[k].title)}</h2>${hintsHTML(k)}`;}
 /* revealing a hint redraws the card; keep whatever the player had picked or typed */
 function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{
@@ -331,7 +334,7 @@ function board(){
     :`<div class="pol mystery ${both?'lit':''}" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div>`;
   const lead=(name,sub,path,verdict)=>{const nx=nextOf(path);return `<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(path)}
     ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Lead complete.</b> ${verdict}</p>`}</div>`;};
-  app.innerHTML=`<section class="card"><div class="tag">Case board</div><h2>${has('accuse')?'Case closed':'Who is the Keeper?'}</h2>
+  app.innerHTML=`<section class="card"><div class="tag">${ICON_BOARD.replace('<svg ','<svg class="tagic" ')}Case board</div><h2>${has('accuse')?'Case closed':'Who is the Keeper?'}</h2>
    <div class="cork">${PEOPLE.map(pol).join('')}${mystery}</div>
    ${!has('open')?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
    ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both leads are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}

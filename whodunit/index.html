@@ -315,6 +315,7 @@ const chipsHTML=(items,cls,name)=>`<div class="chips ${cls}" role="group" aria-l
 function bindChips(){$$('.phr').forEach(c=>c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
 const picked=g=>$$(`[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
 function solved(k){if(!S.done[k])T.solve(k);S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
+const RESET=`<div style="margin-top:22px;text-align:center"><button class="btn ghost" id="reset" style="min-height:38px;padding:0 16px;font-size:14px">Start the case over</button><p class="statsnote">Anonymous play stats on</p></div>`;
 const resultHTML=txt=>`<div class="result big">${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">To the case board</button></div>`;
 const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
 const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
@@ -350,15 +351,15 @@ function board(){
    ${lead('Lead A · The Keeper’s Notes','Who could have been there?',PATH_A,has('b3')?'The notes pointed to Mina, but she can’t be the Keeper: Katja’s voicemail ruled out her girls.':'The notes point to Mina.')}
    ${lead('Lead B · The Crumb Trail','What happened, and who would do it?',PATH_B,has('a3')?'The crumbs pointed to Rob, but he can’t be the Keeper: he wasn’t in South Dakota.':'The crumbs point to Rob.')}
    ${has('open')&&!both?'<p class="muted" style="margin-top:12px">Stuck? Try the other lead.</p>':''}
-   <div class="tools"><button class="tool" data-go="notebook"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="7" width="22" height="28" rx="3" fill="#F6EFD9" stroke="currentColor" stroke-width="1.8"/><path d="M13 16h14M13 21h14M13 26h9" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4v6M20 4v6M26 4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M28 24l5-5 2.5 2.5-5 5L27 28z" fill="var(--acc)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Notebook<small>What we know</small></button><a class="tool" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)">${ICON_FOLDER}Case file<small>Our holiday letter</small></a></div></section>`;
+   <div class="tools"><button class="tool" data-go="notebook"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="7" width="22" height="28" rx="3" fill="#F6EFD9" stroke="currentColor" stroke-width="1.8"/><path d="M13 16h14M13 21h14M13 26h9" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4v6M20 4v6M26 4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M28 24l5-5 2.5 2.5-5 5L27 28z" fill="var(--acc)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Notebook<small>What we know</small></button><a class="tool" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)">${ICON_FOLDER}Case file<small>Our holiday letter</small></a></div>${RESET}</section>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 
 function notebook(){
   app.innerHTML=`<section class="card"><div class="cardtop">${backBtn}</div><h2>Notebook</h2>
    ${NOTES().map(([t,d])=>`<details class="nb"><summary><span>${esc(t)}</span></summary><p>${esc(d)}</p></details>`).join('')}
-   <div style="margin-top:22px;text-align:center"><button class="btn ghost" id="reset" style="min-height:38px;padding:0 16px;font-size:14px">Start the case over</button><p class="statsnote">Anonymous play stats on</p></div></section>`;
-  $('#back').onclick=()=>go('board');$('#reset').onclick=resetCase;
+   ${RESET}</section>`;
+  $('#back').onclick=()=>go('board');
 }
 
 /* opening: month + who was there */
@@ -599,7 +600,7 @@ function finale(){
    <div class="note"><small>One last note</small><span class="ln"><span class="h">A lighthouse</span> <span class="h">made of cookie?</span></span><span class="ln">I’m only human.</span><span class="sig">– The Keeper (Tiago)</span></div>
    <p>Why it had to be him: Tiago is in the letter at all three moments in the notes (South Dakota in March, the Dayton move in September, Thanksgiving in November), and he is definitely not one of Katja’s girls.</p>
    <p class="muted">A new lighthouse is already in the oven. This time the cookie jar has a lock.</p>
-   <button class="btn wide" id="toboard">Back to the case board</button></section>`;
+   <button class="btn wide" id="toboard">Back to the case board</button>${RESET}</section>`;
 }
 
 /* ---------- navigation ---------- */
@@ -613,6 +614,7 @@ function render(){
   (PUZ[v]||{board,notebook}[v]||board)();
   if(PUZ[v]&&!has(v))T.view(v);
   const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
+  const rs=$('#reset');if(rs)rs.onclick=resetCase;
 }
 document.addEventListener('focusin',e=>{if(e.target.matches('input'))document.body.classList.add('typing');});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input'))document.body.classList.remove('typing');},50));

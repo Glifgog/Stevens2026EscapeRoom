@@ -101,6 +101,36 @@ details.nb p{margin:8px 0 0 20px;color:var(--soft);font-size:16px}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .icon{border:1.5px solid var(--line);background:transparent;border-radius:999px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .icon svg{width:20px;height:20px}
+
+.pol .face img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.pol .why{display:block;font-size:10.5px;font-weight:400;color:#7a6f5f;line-height:1.15;margin-top:1px}
+.pol.lit{box-shadow:0 0 0 3px var(--acc),0 3px 8px rgba(0,0,0,.35)}
+button.pol{border:0;cursor:pointer;font:inherit}
+.stmt{background:var(--bg);border-radius:14px;padding:14px;margin:8px 0 6px;font-size:17px;line-height:1.9}
+.phr{display:inline;border:0;background:color-mix(in srgb,var(--acc) 10%,transparent);border-bottom:2px dashed var(--acc);padding:2px 3px;border-radius:4px;cursor:pointer;font-size:17px;line-height:1.5;text-align:left}
+.phr[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,transparent);border-bottom-style:solid;font-weight:500}
+.cipher{font-family:Oswald,monospace;letter-spacing:.18em;font-size:24px;text-align:center;margin:8px 0 14px}
+.wheel{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.wheel span{display:grid;border:1px solid var(--line);border-radius:6px;text-align:center;font-family:Oswald,sans-serif;font-size:15px;line-height:1.3;padding:2px 0}
+.wheel span b{font-weight:500;color:var(--ink)}
+.wheel span i{font-style:normal;color:var(--acc);border-top:1px solid var(--line)}
+.wctl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wctl .btn{min-height:44px;padding:0 16px}
+input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);text-transform:uppercase;letter-spacing:.06em;font:inherit;color:inherit}
+.phone{max-width:300px;margin:10px auto 0;border:1.5px solid var(--line);border-radius:28px;padding:16px;background:var(--bg)}
+.disp{font-family:Oswald,monospace;font-size:28px;letter-spacing:.08em;text-align:center;min-height:44px}
+.pstat{text-align:center;color:var(--soft);font-size:15px;min-height:24px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.keys button{min-height:54px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.keys button.call{background:var(--ok);color:#fff;border-color:var(--ok);font-size:16px}
+.vm{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--pine) 10%,var(--card));border:1px solid var(--line);margin-top:12px}
+.bubble{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.bubble b{display:block;font-size:14px;color:var(--acc);font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.facts{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:16px}
+.facts li span{color:var(--soft);font-size:13px;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:block}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:Oswald,sans-serif;letter-spacing:.12em;font-size:26px;padding:2px 14px;transform:rotate(-6deg);border-radius:6px;margin:6px 0 10px}
+.big{animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -134,54 +164,108 @@ let AC=null,MUTED=false;try{MUTED=localStorage.getItem('case-muted')==='1';}catc
 const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;};
 document.addEventListener('pointerdown',()=>actx(),{once:true});
 const bell=(f,t,dur,vol)=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t;[[1,1],[2.76,.35],[5.4,.12]].forEach(([m,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05);});};
-const SFX={tap(){bell(1800,0,.05,.05);},chime(){[784,988,1319].forEach((f,i)=>bell(f,i*.11,.7,.13));}};
+const tone=(f,t,dur,vol,type='sine')=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.setValueAtTime(vol,t0+dur-.02);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.02);};
+const pluck=(f,t,vol)=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t,o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+.35);o.connect(lp);lp.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+.4);};
+const SFX={
+  tap(){bell(1800,0,.05,.05);},
+  /* "a-ha!": a sneaky upright-bass walk, a quick upward glint, then a bright vibraphone ding */
+  aha(){pluck(98,0,.32);pluck(123.5,.1,.3);pluck(146.8,.2,.32);
+    const a=actx();if(a&&!MUTED){const t0=a.currentTime+.3,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(700,t0);o.frequency.exponentialRampToValueAtTime(2100,t0+.14);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.03);g.gain.linearRampToValueAtTime(0,t0+.15);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+.2);}
+    bell(1568,.44,1.3,.15);bell(1976,.46,1.1,.08);bell(2637,.5,.8,.04);},
+  ring(t){tone(440,t,1.6,.06);tone(480,t,1.6,.06);},
+  sit(){tone(913.8,0,.27,.08);tone(1370.6,.28,.27,.08);tone(1776.7,.56,.38,.08);},
+  beep(t){tone(1000,t,.35,.07);},
+  closed(){SFX.aha();[1047,1319,1568,2093].forEach((f,i)=>bell(f,1.3+i*.1,1,.12));}
+};
 const sndIcon=()=>{$('#snd').innerHTML=MUTED?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>';$('#snd').setAttribute('aria-label',MUTED?'Sound is off. Turn sound on':'Sound is on. Turn sound off');};
 $('#snd').onclick=()=>{MUTED=!MUTED;try{localStorage.setItem('case-muted',MUTED?'1':'0');}catch(e){}sndIcon();};
 
 /* ---------- the case ---------- */
-const PEOPLE=[['ROB','Rob','#2f6e8f'],['KATJA','Katja','#9a4f7e'],['KAYLA','Kayla','#c0742a'],['MINA','Mina','#4f7a3a']];
+const ANS2={a2phrase:'20t2gv4tgkc',a2:'2c8l5r1p5b0',a3Month:'2edulk7umjt',a3Place:'2bybkwv59j7',a3:'1qmkxf7x422',b2:'10yytbmns27',b3:'u8s2l53kvu',keeper:'47uzp055k'};
+const PEOPLE=[['ROB','Rob','rob'],['KATJA','Katja','katja'],['KAYLA','Kayla','kayla'],['MINA','Mina','mina']];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const CITIES=[['NEWORLEANS','New Orleans'],['NIAGARA','Niagara Falls'],['LANCASTER','Lancaster'],['ALEXANDRIA','Alexandria'],['THOUSAND','Thousand Islands'],['EMERALD','Emerald Isle'],['CHICAGO','Chicago'],['DAYTON','Dayton']];
+const PLACES=[['SOUTHDAKOTA','South Dakota'],['OREGON','Oregon'],['COLORADO','Colorado'],['ALEXANDRIA','Alexandria'],['NEWORLEANS','New Orleans'],['NIAGARA','Niagara Falls'],['LANCASTER','Lancaster'],['HAMILTON','Hamilton']];
+const PATH_A=['a1','a2','a3'],PATH_B=['b1','b2','b3'];
 const STEPS={
   open:{tag:'Thanksgiving night',title:'The crime scene',
     hints:['Which month had a big meal and a football win?','Read the November paragraph closely. Who was home?','November. Everyone was home for Thanksgiving, so mark all four.']},
   a1:{tag:'Path A · The Keeper’s Log · 1 of 3',title:'Log page 2',
     hints:['Which month mentions a holiday weekend and a new job?','Read September: who moved where? In the letter, “we” means Rob and Katja.','September, Dayton. Rob, Katja and Mina were there. Kayla wasn’t.']},
+  a2:{tag:'Path A · The Keeper’s Log · 2 of 3',title:'Rob’s story',
+    hints:['Two of Rob’s three claims are true.','Check who went where in August.','The overnight train to Chicago was Kayla’s trip in August, not Rob’s.']},
+  a3:{tag:'Path A · The Keeper’s Log · 3 of 3',title:'Log page 3',
+    hints:['The Badlands are in which state?','Find South Dakota in the letter. Who went, and in which month?','March, South Dakota. Only Mina went, so Rob and Katja are cleared.']},
   b1:{tag:'Path B · The Crumb Trail · 1 of 3',title:'Who baked what',
-    hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']}
+    hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']},
+  b2:{tag:'Path B · The Crumb Trail · 2 of 3',title:'The coded note',
+    hints:['The key is the last line of the letter. What letter does it start with?','Turn the wheel until the plain A sits over a coded G. Then swap each coded letter for the plain letter above it.','The note says ATE IT AT HALFTIME.']},
+  b3:{tag:'Path B · The Crumb Trail · 3 of 3',title:'Katja’s kitchen',
+    hints:['The number is hiding in the baking instructions.','Put the digits in the order they appear: the temperature, then the two times.','Dial 350-1210.']},
+  accuse:{tag:'The accusation',title:'Who is the Keeper?',
+    hints:['The Keeper was at Thanksgiving, in Dayton and in South Dakota. Who else does the letter name at all three?','Read March again: who was Mina visiting?','Tiago.']}
 };
-const out=()=>{const o=[];if(S.done.a1)o.push('KAYLA');return o;};
+const has=k=>!!S.done[k];
+const nextOf=path=>path.find(k=>!has(k));
+const pathDone=path=>path.every(has);
+
+/* who is crossed out on the board, and why */
+function out(){const o={};
+  if(has('a1'))o.KAYLA='Not at the move';
+  if(has('a3')){o.ROB='Not in S. Dakota';o.KATJA='Not in S. Dakota';}
+  if(has('b3')){o.KAYLA=o.KAYLA||'Not a cookie thief';o.MINA='“Not my girls”';}
+  return o;}
 
 /* evidence the player has collected, newest first */
 const EVID=()=>[
-  S.done.b1&&{id:'cookie',t:'Evidence card: “The thief only wanted cookie.”',d:'Everything made of cookie is gone. Only Kayla’s hard-candy lamp was left behind.',src:'From: Who baked what'},
-  S.done.open&&{id:'recipe',t:'A recipe card from King Arthur Baking',d:'Lists the lighthouse’s four parts, with notes on who baked each one.',src:'Found under the cake stand'},
-  S.done.open&&{id:'log2',t:'The Keeper’s log, page 2',d:'Boxes and tape on a Labor Day drive…',src:'Arrived after the crime scene'},
+  has('accuse')&&{id:'confess',t:'Tiago’s confession',d:'“A lighthouse made of cookie? I’m only human.”',src:'Case closed'},
+  has('b3')&&{id:'vm',t:'Katja’s voicemail',d:'“Between Rob and a certain someone, my cookie tin is empty in ten minutes. And no, it’s not one of my girls.”',src:'Katja’s kitchen'},
+  has('b2')&&{id:'half',t:'Evidence card: “Eaten at halftime.”',d:'The coded note says ATE IT AT HALFTIME. It was eaten during the Bills game, not stolen and hidden.',src:'From: The coded note'},
+  has('b1')&&{id:'note2',t:'A coded note',d:'GZK OZ GZ NGRLZOSK. Key: GO BILLS!',src:'Under the cake stand'},
+  has('a3')&&{id:'log3',t:'The Keeper’s log, page 3',d:'While snow still fell on Hamilton’s hill…',src:'Arrived after Rob’s story'},
+  has('a2')&&{id:'fib',t:'Evidence card: “Rob fibbed about August.”',d:'The overnight train to Chicago was Kayla’s trip, not Rob’s.',src:'From: Rob’s story'},
+  has('a1')&&{id:'robst',t:'Rob’s statement',d:'Rob insists he can’t be the Keeper.',src:'Arrived after log page 2'},
+  has('b1')&&{id:'cookie',t:'Evidence card: “The thief only wanted cookie.”',d:'Everything made of cookie is gone. Only Kayla’s hard-candy lamp was left behind.',src:'From: Who baked what'},
+  has('open')&&{id:'recipe',t:'A recipe card from King Arthur Baking',d:'Lists the lighthouse’s four parts. On the back: baking instructions and “Questions? Call Katja’s kitchen.”',src:'Found under the cake stand'},
+  has('open')&&{id:'log2',t:'The Keeper’s log, page 2',d:'Boxes and tape on a Labor Day drive…',src:'Arrived after the crime scene'},
   S.started&&{id:'log1',t:'The Keeper’s log, page 1',d:'The leaves were raked, the sky stayed blue…',src:'Left on the cake stand'},
 ].filter(Boolean);
 
-/* notebook: a few short lines, each opens to more */
+/* notebook: a few short lines, each opens to more; cleared lines are struck through, not deleted */
 const NOTES=()=>[
-  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. The next morning it was gone, except for the candy lamp from the top.',false],
-  ['A note was signed “The Keeper.” The Keeper was at every moment in the log.','Each log page describes a moment from our 2026. Match it to the letter, then check who was there. Anyone missing from a moment can’t be the Keeper.',false],
-  S.done.open&&['Everyone was home for Thanksgiving.','Log page 1 points to November. All four of us were there, so nobody is ruled out yet.',false],
-  S.done.a1&&['The Keeper was at the move to Dayton in September. Kayla is cleared.','Log page 2 points to Labor Day week, moving Mina to Dayton. Rob, Katja and Mina were there. Kayla wasn’t mentioned.',false],
-  S.done.b1&&['Only the candy lamp was left. The thief wanted cookie.','The logic grid shows Kayla made the hard-candy lamp, the one part nobody touched. Every cookie part is gone.',false],
+  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. The next morning it was gone, except for the candy lamp from the top.'],
+  ['The Keeper was at every moment in the log.','Each log page describes a moment from our 2026. Match it to the letter, then check who was there. Anyone missing from a moment can’t be the Keeper.'],
+  has('open')&&['Everyone was home for Thanksgiving.','Log page 1 points to November. All four of us were there, so nobody is ruled out by it.'],
+  has('a1')&&['The Keeper was at the Dayton move in September. Kayla is cleared.','Log page 2 points to Labor Day week, moving Mina to Dayton. Rob, Katja and Mina were there. Kayla wasn’t.'],
+  has('a2')&&['Rob fibbed about August. Keep an eye on him.','He claimed Kayla’s train trip to Chicago as his own.'],
+  has('a3')&&['The Keeper was in South Dakota in March. Rob and Katja are cleared.','Only Mina went, so the log points at Mina.'],
+  has('b1')&&['Only the candy lamp was left. The thief wanted cookie.','Kayla made the hard-candy lamp, the one part nobody touched.'],
+  has('b2')&&['It was eaten at halftime of the Bills game.','Not stolen and hidden: eaten, at Thanksgiving.'],
+  has('b3')&&['Katja: not one of her girls. Rob is a cookie fiend.','“Between Rob and a certain someone, my cookie tin is empty in ten minutes.” So the crumbs point at Rob.'],
+  pathDone(PATH_A)&&pathDone(PATH_B)&&!has('accuse')&&['The paths disagree: the log says Mina, the crumbs say Rob.','Mina was in South Dakota but isn’t a cookie thief. Rob loves cookies but wasn’t in South Dakota. Someone else fits both.'],
+  has('accuse')&&['Case closed: Tiago.','Tiago was at all three moments in the log, and he is definitely not one of Katja’s girls.'],
 ].filter(Boolean);
 
 /* ---------- small pieces ---------- */
 const bulb='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
 const hintLabel=k=>{const n=S.hints[k]||0;return n>=3?'':n===2?'Show the solution':n===1?'Another hint?':'Need a hint?';};
 const hintsHTML=k=>{const n=S.hints[k]||0;return n?`<div class="hints">${STEPS[k].hints.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(x)}</p>`).join('')}</div>`:'';};
-function cardTop(k){return `<div class="cardtop"><button class="back" id="back">← Case board</button>${S.done[k]?'':`<button class="hintpill" id="hint"${hintLabel(k)?'':' hidden'}>${bulb}<span>${hintLabel(k)}</span></button>`}</div>
+function cardTop(k){return `<div class="cardtop"><button class="back" id="back">← Case board</button>${has(k)?'':`<button class="hintpill" id="hint"${hintLabel(k)?'':' hidden'}>${bulb}<span>${hintLabel(k)}</span></button>`}</div>
   <div class="tag">${esc(STEPS[k].tag)}</div><h2>${esc(STEPS[k].title)}</h2>${hintsHTML(k)}`;}
-function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{const keep=$$('.chip[aria-pressed=true]').map(c=>c.dataset.g+'|'+c.dataset.v);S.hints[k]=(S.hints[k]||0)+1;save();render();keep.forEach(x=>{const[g,v]=x.split('|');const c=$(`.chip[data-g="${g}"][data-v="${v}"]`);if(c)c.setAttribute('aria-pressed','true');});};}
+/* revealing a hint redraws the card; keep whatever the player had picked or typed */
+function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{
+  const keep=$$('[aria-pressed=true]').filter(c=>c.dataset.g).map(c=>c.dataset.g+'|'+c.dataset.v),inp=$('#ans')?$('#ans').value:null;
+  S.hints[k]=(S.hints[k]||0)+1;save();render();
+  keep.forEach(x=>{const[g,v]=x.split('|');const c=$(`[data-g="${g}"][data-v="${v}"]`);if(c)c.setAttribute('aria-pressed','true');});
+  if(inp!=null&&$('#ans'))$('#ans').value=inp;};}
 function say(msg,good){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(good?'good':'bad');if(!good){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}}
-const chipsHTML=(items,cls,name,multi)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
-function bindChips(){$$('.chip').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`.chip[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
-const picked=g=>$$(`.chip[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
-function solved(k,html){S.done[k]=true;save();SFX.chime();render();}
-const resultHTML=(txt)=>`<div class="result"><b>Solved.</b> ${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">Back to the case board</button></div>`;
+const chipsHTML=(items,cls,name)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
+function bindChips(){$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
+const picked=g=>$$(`[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
+function solved(k){S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
+const resultHTML=txt=>`<div class="result big"><b>Solved.</b> ${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">Back to the case board</button></div>`;
+const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
+const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
 
 /* the empty cake stand */
 const SCENE=`<svg viewBox="0 0 320 170" role="img" aria-label="An empty cake stand with crumbs, a candy lamp and a folded note" style="width:100%;display:block;margin:4px 0 12px">
@@ -205,18 +289,22 @@ function intro(){
 }
 
 function board(){
-  const o=out(),leadA=[S.done.a1,false,false],leadB=[S.done.b1,false,false];
-  const dots=a=>`<div class="dots">${a.map(x=>`<i class="${x?'on':''}"></i>`).join('')}<span>${a.filter(Boolean).length} of 3</span></div>`;
-  const pol=([k,n,c])=>`<div class="pol ${o.includes(k)?'out':''}" aria-label="${n}${o.includes(k)?', cleared':''}"><span class="pin"></span><div class="face" style="background:${c}">${n[0]}</div>${n}</div>`;
-  const lead=(k,name,sub,arr,step)=>`<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(arr)}
-    ${!S.done.open?'<p class="soon">Opens after the crime scene.</p>':S.done[step]?'<p class="soon">Step 2 is not built yet in this prototype.</p>':`<button class="btn" data-go="${step}">Investigate</button>`}</div>`;
-  app.innerHTML=`<section class="card"><div class="tag">Case board</div><h2>Who is the Keeper?</h2>
-   <div class="cork">${PEOPLE.map(pol).join('')}<div class="pol mystery" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div></div>
-   ${!S.done.open?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
-   ${lead('a','Path A · The Keeper’s Log','Who could have been there?',leadA,'a1')}
-   ${lead('b','Path B · The Crumb Trail','What happened, and who would do it?',leadB,'b1')}
-   ${S.done.a1&&!S.done.b1||S.done.b1&&!S.done.a1?'<p class="muted" style="margin-top:12px">Stuck? Try the other path.</p>':''}
-   ${S.done.a1&&S.done.b1?'<div class="proto"><b>End of the prototype.</b> In the full game, steps 2 and 3 of each path come next, then the accusation.</div>':''}</section>`;
+  const o=out(),both=pathDone(PATH_A)&&pathDone(PATH_B);
+  const dots=path=>`<div class="dots">${path.map(k=>`<i class="${has(k)?'on':''}"></i>`).join('')}<span>${path.filter(has).length} of 3</span></div>`;
+  const pol=([k,n])=>`<div class="pol ${o[k]?'out':''}" aria-label="${n}${o[k]?', cleared: '+o[k]:''}"><span class="pin"></span><div class="face">${face(k)}</div>${n}${o[k]?`<span class="why">${esc(o[k])}</span>`:''}</div>`;
+  const mystery=has('accuse')?`<div class="pol"><span class="pin"></span><div class="face" style="background:#7a4b2a">T</div>Tiago<span class="why">The Keeper</span></div>`
+    :`<div class="pol mystery ${both?'lit':''}" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div>`;
+  const lead=(name,sub,path,verdict)=>{const nx=nextOf(path);return `<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(path)}
+    ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Path complete.</b> ${verdict}</p>`}</div>`;};
+  const oneDone=(pathDone(PATH_A)||pathDone(PATH_B))&&!both;
+  app.innerHTML=`<section class="card"><div class="tag">Case board</div><h2>${has('accuse')?'Case closed':'Who is the Keeper?'}</h2>
+   <div class="cork">${PEOPLE.map(pol).join('')}${mystery}</div>
+   ${!has('open')?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
+   ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both paths are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}
+   ${has('accuse')?`<div class="lead"><div class="tag">Solved</div><h3>Tiago was the Keeper.</h3><button class="btn" data-go="finale">See the ending again</button></div>`:''}
+   ${lead('Path A · The Keeper’s Log','Who could have been there?',PATH_A,'The log points to Mina.')}
+   ${lead('Path B · The Crumb Trail','What happened, and who would do it?',PATH_B,'The crumbs point to Rob.')}
+   ${oneDone?'<p class="muted" style="margin-top:12px">One path done. Now work the other one.</p>':has('open')&&!both&&(has('a1')!==has('b1'))?'<p class="muted" style="margin-top:12px">Stuck? Try the other path.</p>':''}</section>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 
@@ -233,16 +321,15 @@ function evidence(){
   list.forEach(e=>S.seen[e.id]=1);save();
 }
 
+/* opening: month + who was there */
 function pOpen(){
   const k='open';
   app.innerHTML=`<section class="card">${cardTop(k)}${SCENE}
    <div class="note"><small>Left on the cake stand</small>The leaves were raked, the sky stayed blue,<br>the table full, the Bills came through.<br>I was there when the feast was done.<br>Count who was home. I’m one of them.<span class="sig">– The Keeper</span></div>
-   ${S.done[k]?resultHTML('November: all four of us were home for Thanksgiving, so nobody is ruled out yet. Each new log page can clear someone. Two paths are now open on the case board.'):`
+   ${has(k)?resultHTML('November: all four of us were home for Thanksgiving, so nobody is ruled out yet. Each new log page can clear someone. Two paths are now open on the case board.'):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
-   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people',true)}
-   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>`}</section>`;
-  bindTop(k);bindChips();
-  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
   $('#chk').onclick=()=>{const m=picked('month')[0],p=picked('people').sort();
     if(!m)return say('Pick a month first.');
     if(h('OPENMONTH'+m)!==ANS.openMonth)return say('That month doesn’t match the log page. Look again.');
@@ -250,17 +337,16 @@ function pOpen(){
     solved(k);};
 }
 
+/* A1: log page 2 */
 function pA1(){
   const k='a1';
   app.innerHTML=`<section class="card">${cardTop(k)}
    <div class="note"><small>Slipped under the door</small>Boxes and tape on a Labor Day drive,<br>a brand-new city, a nine-to-five.<br>I carried a box through the front door that day.<span class="sig">– The Keeper</span></div>
-   ${S.done[k]?resultHTML('September, Dayton. Rob, Katja and Mina helped with the move. Kayla wasn’t there, so <b>Kayla is cleared</b>.'):`
+   ${has(k)?resultHTML('September, Dayton. Rob, Katja and Mina helped with the move. Kayla wasn’t there, so <b>Kayla is cleared</b>.'):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Which city?</div>${chipsHTML(CITIES,'p','city')}
-   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people',true)}
-   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>`}</section>`;
-  bindTop(k);bindChips();
-  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
   $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('city')[0],p=picked('people').sort();
     if(!m||!c)return say('Pick a month and a city.');
     const mo=h('A1MONTH'+m)===ANS.a1Month,ci=h('A1CITY'+c)===ANS.a1City;
@@ -271,7 +357,44 @@ function pA1(){
     solved(k);};
 }
 
-/* three-way logic grid: bakers × parts, bakers × trips, parts × trips */
+/* A2: Rob's statement, catch the fib */
+function pA2(){
+  const k='a2',ph=['In June I was at Emerald Isle,','in August I backpacked in Oregon,','and I even took the overnight train to Chicago!'];
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="bubble"><b>Rob says</b>“I can’t be the Keeper. ${has(k)?ph.join(' '):ph.map((t,i)=>`<button class="phr" data-g="phrase" data-v="${i}" aria-pressed="false">${esc(t)}</button>`).join(' ')}”</div>
+   ${has(k)?resultHTML('August: the overnight train to Chicago was <b>Kayla’s</b> trip, not Rob’s. Nobody is cleared, but Rob now looks shifty. New evidence: “Rob fibbed about August.”'):`
+   <p class="muted">One of these isn’t true. Tap the false part.</p>
+   <div class="label">Which month of the letter proves it?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const f=picked('phrase')[0],m=picked('month')[0];
+    if(f==null)return say('Tap the part of Rob’s story that isn’t true.');
+    if(h('A2PHRASE'+f)!==ANS2.a2phrase)return say('The letter backs that part up. Look for another.');
+    if(!m)return say('Right fib. Now pick the month that proves it.');
+    if(h('A2'+f+m)!==ANS2.a2)return say('Right fib, wrong month. Where does the letter mention that trip?');
+    solved(k);};
+}
+
+/* A3: log page 3 */
+function pA3(){
+  const k='a3';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note"><small>Tucked in the mailbox</small>While snow still fell on Hamilton’s hill,<br>I watched the Badlands, wide and still,<br>on a spring break, a week out west.<br>I was there. You know the rest.<span class="sig">– The Keeper</span></div>
+   ${has(k)?resultHTML('March, South Dakota. Only Mina went, so <b>Rob and Katja are cleared</b>. The log now points to one person: Mina.'):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Where?</div>${chipsHTML(PLACES,'p','place')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('place')[0],p=picked('people').sort();
+    if(!m||!c)return say('Pick a month and a place.');
+    const mo=h('A3MONTH'+m)===ANS2.a3Month,pl=h('A3PLACE'+c)===ANS2.a3Place;
+    if(!mo&&!pl)return say('Neither the month nor the place fits. Look again.');
+    if(!mo)return say('Right place. Check the month.');
+    if(!pl)return say('Right month. Check the place.');
+    if(h('A3'+m+c+p.join(''))!==ANS2.a3)return say('Right month and place. Now check who was there.');
+    solved(k);};
+}
+
+/* B1: three-way logic grid: bakers × parts, bakers × trips, parts × trips */
 const BAKERS=[['ROB','Rob'],['KATJA','Katja'],['KAYLA','Kayla'],['MINA','Mina']];
 const PARTS=[['TOWER','Tower'],['ROCKS','Rocks'],['RAILING','Railing'],['LAMP','Candy lamp']];
 const TRIPS=[['COLORADO','Colo\u00adrado'],['EMERALD','Emer\u00adald Isle'],['OREGON','Oregon'],['NYC','NYC']];
@@ -281,7 +404,7 @@ function pB1(){
   const cell=(r,c)=>S.grid[`${g}:${r}:${c}`]||0;
   app.innerHTML=`<section class="card">${cardTop(k)}
    <div class="note" style="font-size:20px"><small>Recipe card, King Arthur Baking</small>Gingerbread Lighthouse: tower, rocks, railing, candy lamp.<br>Each of us baked one part, each inspired by a 2026 trip.</div>
-   ${S.done[k]?resultHTML('Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.<br><br>The only part left on the stand was <b>Kayla’s hard-candy lamp</b>. Every cookie part is gone. New evidence: “The thief only wanted cookie.”'):`
+   ${has(k)?resultHTML('Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.<br><br>The only part left on the stand was <b>Kayla’s hard-candy lamp</b>. Every cookie part is gone. New evidence: “The thief only wanted cookie.” And tucked under the recipe card: a coded note.'):`
    <ol class="clues">
     <li>Each baker was inspired by a 2026 trip they actually went on.</li>
     <li>The candy lamp was inspired by a trip only one of the four took.</li>
@@ -293,8 +416,7 @@ function pB1(){
     ${G.rows.map(([rv,rl],r)=>`<span class="rh">${esc(rl)}</span>${G.cols.map(([cv,cl],c)=>{const v=cell(r,c);return `<button class="cell ${v===1?'x':v===2?'y':''}" data-r="${r}" data-c="${c}" aria-label="${esc(rl)} and ${esc(cl)}: ${v===1?'no':v===2?'yes':'blank'}">${v===1?'✕':v===2?'✓':''}</button>`;}).join('')}`).join('')}</div>
    <p class="muted" style="font-size:14px;margin:8px 0 0">Tap a square: once for ✕, twice for ✓, a third time to clear. One ✓ per row and column.</p>
    <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check my grid</button>`}</section>`;
-  bindTop(k);
-  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+  bindTop(k);if(has(k))return;
   $$('.seg button').forEach(b=>b.onclick=()=>{S.gtab=+b.dataset.t;save();render();});
   /* tap cycles blank → ✕ → ✓ → blank. No automatic ✕ marks (players can undo freely),
      and only one ✓ per row and per column: a blocked ✓ goes straight back to blank. */
@@ -312,15 +434,96 @@ function pB1(){
     say(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
 }
 
+/* B2: the coded note and a turning letter wheel */
+function pB2(){
+  const k='b2',off=S.wheel||0,A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note"><small>Tucked under the recipe card</small><div class="cipher">GZK OZ GZ<br>NGRLZOSK</div><span class="sig">Key: GO BILLS!</span></div>
+   ${has(k)?resultHTML('ATE IT AT HALFTIME. The lighthouse wasn’t stolen and hidden. It was <b>eaten</b>, during the Bills game on Thanksgiving. New evidence: “Eaten at halftime.”'):`
+   <div class="label">Letter wheel: top row plain, bottom row coded</div>
+   <div class="wheel" aria-label="Plain A is above coded ${A[off]}">${[...A].map((p,i)=>`<span><b>${p}</b><i>${A[(i+off)%26]}</i></span>`).join('')}</div>
+   <div class="wctl"><button class="btn ghost" id="wl" aria-label="Turn the wheel left">◀</button><span class="muted">A = ${A[off]}</span><button class="btn ghost" id="wr" aria-label="Turn the wheel right">▶</button></div>
+   <div class="label">What does the note say?</div><input type="text" id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Decoded message">${checkBtn}`}</section>`;
+  bindTop(k);if(has(k))return;
+  const turn=d=>{const keep=$('#ans').value;S.wheel=(off+d+26)%26;save();SFX.tap();render();$('#ans').value=keep;};
+  $('#wl').onclick=()=>turn(-1);$('#wr').onclick=()=>turn(1);
+  const chk=()=>{const v=$('#ans').value;if(!v.trim())return say('Type the decoded message.');
+    if(h('B2'+v)===ANS2.b2)return solved(k);
+    say('That isn’t it. Use the key to set the wheel, then swap each letter.');};
+  $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk();};
+}
+
+/* B3: call Katja's kitchen */
+let dialed='',calling=false;
+function pB3(){
+  const k='b3';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note" style="font-size:21px"><small>Back of the recipe card</small>Bake at 350° for 12 minutes.<br>Cool 10 minutes before you build.<br>Questions? Call Katja’s kitchen.</div>
+   ${has(k)?`<div class="vm"><b>Voicemail from Katja</b><p style="margin:6px 0 0">“Hi, you’ve reached Katja’s kitchen. If you’re calling about cookies: between Rob and a certain someone, my cookie tin is empty in ten minutes. And no, it’s not one of my girls. Leave a message!”</p></div>`+resultHTML('Katja says it’s not one of her girls, so <b>Kayla and Mina are cleared</b> by the crumbs. That leaves Rob, a known cookie fiend.'):`
+   <div class="phone"><div class="disp" id="disp" aria-live="polite">${dialed?dialed.replace(/^(\d{3})(\d)/,'$1-$2'):'&nbsp;'}</div><div class="pstat" id="pst"></div>
+    <div class="keys">${['1','2','3','4','5','6','7','8','9','⌫','0','Call'].map(x=>`<button data-k="${x}" class="${x==='Call'?'call':''}" aria-label="${x==='⌫'?'Delete':x}">${x}</button>`).join('')}</div></div>
+   <div class="fb" id="fb" role="status"></div>`}</section>`;
+  bindTop(k);if(has(k))return;
+  const show=()=>{$('#disp').innerHTML=dialed?esc(dialed.replace(/^(\d{3})(\d)/,'$1-$2')):'&nbsp;';};
+  $$('.keys button').forEach(b=>b.onclick=()=>{if(calling)return;const x=b.dataset.k;
+    if(x==='⌫'){dialed=dialed.slice(0,-1);show();return;}
+    if(x==='Call'){
+      if(dialed.length<7)return say('Dial all seven digits first.');
+      calling=true;$('#fb').textContent='';
+      if(h('B3'+dialed)===ANS2.b3){$('#pst').textContent='Calling…';SFX.ring(0);SFX.ring(3);
+        setTimeout(()=>{$('#pst').textContent='Voicemail';SFX.beep(0);},5200);
+        setTimeout(()=>{calling=false;dialed='';solved(k);},6200);}
+      else{$('#pst').textContent='Calling…';SFX.sit();
+        setTimeout(()=>{calling=false;$('#pst').textContent='';say('The number you have dialed is not in service.');},1300);}
+      return;}
+    if(dialed.length<7){dialed+=x;bell(700+Number(x)*40,0,.12,.05);show();}});
+}
+
+/* the accusation: rebuttals, then the twist */
+const REBUT={
+  ROB:'Guilty of loving cookies, sure. But was I in South Dakota in March? Check the Keeper’s log.',
+  KATJA:'I baked it! Why would I eat my own masterpiece? Besides, I wasn’t in South Dakota either.',
+  KAYLA:'I was in Syracuse when Mina moved to Dayton. Check September.',
+  MINA:'Gingerbread’s not really my favorite, and Mom said it wasn’t one of her girls. Read March and September again. Who was I visiting? Who met us in Dayton?'};
+function pAccuse(){
+  const k='accuse',who=S.accused,o=out();
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <ul class="facts"><li><span>What</span>Eaten, not stolen</li><li><span>When</span>Thanksgiving, at halftime of the Bills game</li><li><span>The log says</span>The Keeper was home at Thanksgiving, at the Dayton move, and in South Dakota</li><li><span>The crumbs say</span>A cookie fiend who isn’t one of Katja’s girls</li></ul>
+   <div class="label">Tap a suspect to accuse them</div>
+   <div class="cork">${PEOPLE.map(([v,n])=>`<button class="pol ${o[v]?'out':''}" data-acc="${v}" aria-label="Accuse ${n}"><span class="pin"></span><div class="face">${face(v)}</div>${n}</button>`).join('')}
+    <button class="pol mystery ${S.minaSaid?'lit':''}" data-acc="OTHER" aria-label="Accuse someone else"><span class="pin"></span><div class="face">?</div>Someone else</button></div>
+   ${who&&REBUT[who]?`<div class="bubble big"><b>${esc(PEOPLE.find(p=>p[0]===who)[1])} objects</b>“${esc(REBUT[who])}”</div>`:''}
+   ${who==='OTHER'?`<div class="label">Who? Type a name from the letter</div><input type="text" id="ans" autocomplete="off" spellcheck="false" aria-label="Name">${checkBtn}`:''}
+  </section>`;
+  bindTop(k);
+  $$('[data-acc]').forEach(b=>b.onclick=()=>{SFX.tap();S.accused=b.dataset.acc;if(b.dataset.acc==='MINA')S.minaSaid=true;save();render();const a=$('#ans'),bb=$('.bubble');if(a)a.focus();else if(bb)bb.scrollIntoView({behavior:'smooth',block:'center'});});
+  if(who==='OTHER'){const chk=()=>{const v=$('#ans').value;if(!v.trim())return say('Type a name.');
+      if(h('KEEPER'+v)===ANS2.keeper){S.view='finale';return solved(k);}
+      say('That name isn’t at all three moments in the letter. Try again.');};
+    $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk();};}
+}
+
+/* the ending */
+function finale(){
+  app.innerHTML=`<section class="card"><div class="tag">The Keeper unmasked</div><h2>It was Tiago.</h2>
+   <div class="stamp big">CASE CLOSED</div>
+   <div class="bubble"><b>Tiago confesses</b>“Okay, okay. It was me. Katja’s cookies have been on my mind since September, and then she builds a whole lighthouse out of them? I took one bite of the railing at halftime… and then the Bills scored.”</div>
+   <div class="note"><small>The Keeper’s log, last page</small>A lighthouse made of cookie?<br>I’m only human.<span class="sig">– The Keeper (Tiago)</span></div>
+   <p>Why it had to be him: Tiago is in the letter at all three moments in the log (South Dakota in March, the Dayton move in September, Thanksgiving in November), and he is definitely not one of Katja’s girls.</p>
+   <p class="muted">A new lighthouse is already in the oven. This time the cookie jar has a lock.</p>
+   <button class="btn wide" id="toboard">Back to the case board</button></section>`;
+}
+
 /* ---------- navigation ---------- */
-const PUZ={open:pOpen,a1:pA1,b1:pB1};
+const PUZ={open:pOpen,a1:pA1,a2:pA2,a3:pA3,b1:pB1,b2:pB2,b3:pB3,accuse:pAccuse,finale};
+/* a puzzle can only be opened once the step before it is solved */
+const READY={open:()=>true,a1:()=>has('open'),a2:()=>has('a1'),a3:()=>has('a2'),b1:()=>has('open'),b2:()=>has('b1'),b3:()=>has('b2'),accuse:()=>pathDone(PATH_A)&&pathDone(PATH_B),finale:()=>has('accuse')};
 function go(v){S.view=v;save();render();window.scrollTo(0,0);}
 function render(){
   $('#tabs').hidden=!S.started;
   if(!S.started)return intro();
-  const v=S.view;
-  $$('.tabbtn').forEach(b=>b.toggleAttribute('aria-current',false)||b.removeAttribute('aria-current'));
-  const tabFor=PUZ[v]?'board':v;$$('.tabbtn').forEach(b=>{if(b.dataset.v===tabFor)b.setAttribute('aria-current','page');});
+  let v=S.view;if(PUZ[v]&&!READY[v]())v=S.view='board';
+  const tabFor=PUZ[v]?'board':v;$$('.tabbtn').forEach(b=>{if(b.dataset.v===tabFor)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   (PUZ[v]||{board,notebook,evidence}[v]||board)();
   $('#evnew').hidden=v==='evidence'||!EVID().some(e=>!S.seen[e.id]);
   const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
@@ -328,6 +531,7 @@ function render(){
 $$('.tabbtn').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('#reset').onclick=()=>{if(confirm('Start the case over? Your progress in this case will be cleared.')){S=fresh();save();render();window.scrollTo(0,0);}};
 sndIcon();render();
+
 </script>
 </body>
 </html>

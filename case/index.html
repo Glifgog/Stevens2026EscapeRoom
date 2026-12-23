@@ -36,7 +36,6 @@ header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px}
 .ib{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:54px;padding:0;border:0;background:none;color:var(--soft);font:inherit;font-size:12px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;flex-shrink:0}
 .ib .ic{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .ib .ic svg{width:30px;height:30px}
-.ib.q .ic{border-color:var(--acc);color:var(--acc);font-size:24px;font-weight:700;line-height:1}
 .tagic{width:26px;height:26px;vertical-align:-7px;margin-right:8px;color:var(--ink)}
 .ib[hidden]{display:none}
 .ibs{display:inline-flex;gap:8px}
@@ -292,7 +291,7 @@ const hintLabel=k=>{const n=S.hints[k]||0;return n>=3?'':n===2?'Show the solutio
 const hintsHTML=k=>{const n=S.hints[k]||0;return n?`<div class="hints">${STEPS[k].hints.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(x)}</p>`).join('')}</div>`:'';};
 const backBtn=`<button class="ib" id="back" aria-label="Back to the case board"><span class="ic">${ICON_BOARD}</span>Board</button>`;
 const fileBtn=`<a class="ib" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)"><span class="ic">${ICON_FOLDER}</span>Case file</a>`;
-const HINT_IC='?';
+const HINT_IC='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24.5 24.5 34 34" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M24.5 24.5 34 34" stroke="#9A6B3A" stroke-width="4" stroke-linecap="round"/><circle cx="17" cy="17" r="11" fill="#EAF2F4" stroke="currentColor" stroke-width="2.4"/><text x="17" y="22.5" text-anchor="middle" font-family="Zilla Slab,Georgia,serif" font-weight="500" font-size="16" fill="#1d2a26">?</text></svg>';
 function cardTop(k){return `<div class="cardtop">${backBtn}<span class="ibs">${fileBtn}${has(k)?'':`<button class="ib q" id="hint" aria-label="${hintLabel(k)}"${hintLabel(k)?'':' hidden'}><span class="ic">${HINT_IC}</span>Hint</button>`}</span></div>
   <h2>${esc(STEPS[k].title)}</h2>${hintsHTML(k)}`;}
 /* revealing a hint redraws the card; keep whatever the player had picked or typed */

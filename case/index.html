@@ -9,7 +9,7 @@
 <style>
 /* Detective game built on the same holiday letter. Separate page, separate saved progress:
    it never reads or writes the escape room's saved game. Same palette and type as the escape room. */
-:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#465860);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#2d3e3d);--cork:light-dark(#c9a173,#5a4632);--red:#c62f2f}
+:root{color-scheme:light dark;--bred:light-dark(#C60C30,#ff6b81);--bblue:light-dark(#00338D,#7fa6ff);--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#465860);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#2d3e3d);--cork:light-dark(#c9a173,#5a4632);--red:#c62f2f}
 *{box-sizing:border-box;min-width:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -112,12 +112,12 @@ button.pol{border:0;cursor:pointer;font:inherit}
 .phr[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,transparent);border-bottom-style:solid;font-weight:500}
 .codenote{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 6px 12px;padding:8px 10px 10px;margin:4px 0 8px;box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
 .codenote small{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
-.keyline{font-family:Caveat,"Bradley Hand",cursive;font-size:22px;line-height:1.1;color:var(--acc);text-align:center;margin:2px 0 0}
+.keyline{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:2px 0 0}
 body.typing .tabs{display:none}
 .words{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin-top:6px}
 .word{display:flex;gap:3px}
 .lt{display:grid;gap:2px;width:28px;text-align:center}
-.lt b{font-family:Oswald,sans-serif;font-weight:500;font-size:18px;color:var(--acc)}
+.lt b{font-family:Oswald,sans-serif;font-weight:500;font-size:18px;color:var(--bred)}
 .lt input{width:28px;height:34px;padding:0;text-align:center;border-radius:6px;border:1.5px solid var(--line);background:var(--card);font:500 18px Oswald,sans-serif;color:var(--ink);text-transform:uppercase}
 .lt input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .dial{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px}
@@ -150,10 +150,12 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 @media (max-width:360px){.before{gap:10px}.before .pol{flex-basis:47%}.before p{font-size:15.5px;line-height:1.45}}
 .note .ln{display:block;padding-left:1em;text-indent:-1em}
 .note .h{white-space:nowrap}
-.keyline{display:flex;align-items:center;justify-content:center;gap:18px}
-.key{display:inline-grid;justify-items:start;font:500 15px/1.05 Oswald,sans-serif;letter-spacing:.14em;color:var(--ink)}
-.key b{color:var(--acc);font-weight:600;font-size:17px}
-.key i{font-style:normal;color:var(--acc);font-size:14px;line-height:1;padding-left:.1em}
+.klab{font:500 15px Oswald,sans-serif;letter-spacing:.06em;color:var(--soft);padding-bottom:2px}
+.gob{position:relative;display:inline-block;padding-top:28px;font:500 22px/1 Oswald,sans-serif;letter-spacing:.08em}
+.gob .r{color:var(--bred)}.gob .bl{color:var(--bblue)}
+.gob b{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gob .arc{position:absolute;left:0;top:0;width:100%;height:30px;overflow:visible}
+.lt input{color:var(--bblue)}
 </style>
 </head>
 <body>
@@ -460,9 +462,9 @@ function pB2(){
   app.innerHTML=`<section class="card">${cardTop(k)}
    ${has(k)?resultHTML('ATE IT AT HALFTIME. The lighthouse wasn’t stolen and hidden. It was <b>eaten</b>, during the Bills game on Thanksgiving. New evidence: “Eaten at halftime.”'):`
    <div class="dial"><button class="icon" id="wl" aria-label="Turn the inner wheel left">◀</button><div id="wheelbox"></div><button class="icon" id="wr" aria-label="Turn the inner wheel right">▶</button></div>
-   <div class="codenote"><small><span>Found under the recipe card</span></small><div class="keyline"><span>Key: GO BILLS!</span><span class="key" aria-label="G becomes B"><span><b>G</b>O</span><i>↓</i><span><b>B</b>ILLS</span></span></div>
+   <div class="codenote"><small><span>Found under the recipe card</span></small><div class="keyline"><span class="klab">Key:</span><span class="gob" id="gob"><svg class="arc" aria-hidden="true"></svg><span class="r"><b id="kG">G</b>O</span> <span class="bl"><b id="kB">B</b>ILLS!</span></span></div>
     <div class="words">${CODE.map((w,wi)=>`<div class="word">${[...w].map((c,ci)=>`<label class="lt"><b>${c}</b>${has(k)?`<input value="${ABC[(ABC.indexOf(c)+21)%26]}" disabled aria-label="${c}">`:`<input inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-c="${c}" aria-label="Coded ${c}, word ${wi+1}">`}</label>`).join('')}</div>`).join('')}</div></div>
-   <p class="wtip">Turn the inside wheel. Each coded letter (inside) is the real letter just outside it.</p>
+   <p class="wtip">Turn the inside wheel. Each <span style="color:var(--bred)">red coded letter</span> is the <span style="color:var(--bblue)">blue real letter</span> just outside it.</p>
    <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:4px">Check</button>`}</section>`;
   bindTop(k);if(has(k))return;
   /* draw the wheel once; turning only changes the inner ring's rotation, so typed letters stay put */
@@ -472,11 +474,11 @@ function pB2(){
     <circle cx="150" cy="150" r="146" style="fill:var(--paper);stroke:var(--line)" stroke-width="2"/>
     <circle cx="150" cy="150" r="106" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>
     <circle cx="150" cy="150" r="66" style="fill:var(--paper);stroke:var(--line)" stroke-width="1.5"/>
-    <path d="M150 4 l-9 -0 l9 14 l9 -14z" style="fill:var(--acc)"/>
-    <g id="hl"></g>${ring(126,'po','var(--ink)')}
-    <g id="inner">${[...ABC].map((c,i)=>{const[x1,y1]=pos(106,i*step+step/2),[x2,y2]=pos(66,i*step+step/2);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(--line)"/>`;}).join('')}${ring(86,'pi','var(--acc)')}</g>
-    <text x="150" y="146" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--soft)">REAL OUTSIDE</text>
-    <text x="150" y="164" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--acc)">CODED INSIDE</text></svg>`;
+    <path d="M142 0 H158 L150 9 Z" style="fill:var(--bblue)"/>
+    <g id="hl"></g>${ring(126,'po','var(--bblue)')}
+    <g id="inner">${[...ABC].map((c,i)=>{const[x1,y1]=pos(106,i*step+step/2),[x2,y2]=pos(66,i*step+step/2);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(--line)"/>`;}).join('')}${ring(86,'pi','var(--bred)')}</g>
+    <text x="150" y="146" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--bblue)">REAL OUTSIDE</text>
+    <text x="150" y="164" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--bred)">CODED INSIDE</text></svg>`;
   const svg=$('#wheelbox svg'),inner=$('#inner');let ang=-(S.wheel||0)*step,focusC=null;
   const off=()=>((Math.round(-ang/step)%26)+26)%26;
   /* letters stay upright while the ring turns */
@@ -484,7 +486,7 @@ function pB2(){
     svg.setAttribute('aria-valuenow',off());svg.setAttribute('aria-valuetext',`Real A is over coded ${ABC[off()]}`);mark();};
   /* highlight the coded letter of the box being typed in, and the real letter outside it */
   const mark=()=>{const g=$('#hl');if(!focusC){g.innerHTML='';return;}const ci=ABC.indexOf(focusC),pi=((ci-off())%26+26)%26,a=pi*step;
-    const[x,y]=pos(106,a);g.innerHTML=`<circle cx="${pos(126,a)[0].toFixed(1)}" cy="${pos(126,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--acc) 22%,transparent)"/><circle cx="${pos(86,a)[0].toFixed(1)}" cy="${pos(86,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--acc) 22%,transparent)"/>`;};
+    const[x,y]=pos(106,a);g.innerHTML=`<circle cx="${pos(126,a)[0].toFixed(1)}" cy="${pos(126,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--bblue) 20%,transparent)"/><circle cx="${pos(86,a)[0].toFixed(1)}" cy="${pos(86,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--bred) 20%,transparent)"/>`;};
   const settle=()=>{ang=-off()*step;S.wheel=off();save();draw();};
   const turn=d=>{ang-=d*step;SFX.tap();settle();};
   $('#wl').onclick=()=>turn(-1);$('#wr').onclick=()=>turn(1);
@@ -494,6 +496,12 @@ function pB2(){
   svg.addEventListener('pointermove',e=>{if(last==null)return;const a=at(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;ang+=d;last=a;draw();if(off()!==lastStep){lastStep=off();SFX.tap();}});
   const up=()=>{if(last==null)return;last=null;settle();};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   draw();
+  /* key: an arching arrow from the G in GO to the B in BILLS, measured from where the letters actually land */
+  const arc=()=>{const box=$('#gob'),G=$('#kG'),B=$('#kB');if(!box||!G||!B)return;const r=box.getBoundingClientRect(),g=G.getBoundingClientRect(),b=B.getBoundingClientRect();
+    const x1=g.left-r.left+g.width/2,x2=b.left-r.left+b.width/2,y=27,top=1,w=r.width;
+    box.querySelector('.arc').setAttribute('viewBox',`0 0 ${w} 30`);
+    box.querySelector('.arc').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs><path d="M${x1} ${y} C ${x1} ${top}, ${x2} ${top}, ${x2} ${y-2}" fill="none" style="stroke:var(--ink)" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ah)"/>`;};
+  arc();if(document.fonts)document.fonts.ready.then(arc);addEventListener('resize',arc);
   /* letter boxes: typing moves to the next box, backspace to the previous */
   const boxes=$$('.lt input');
   boxes.forEach((b,i)=>{

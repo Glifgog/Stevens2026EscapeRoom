@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Our gingerbread lighthouse vanished on Thanksgiving. Use our holiday letter to name the Keeper. A mystery to solve on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://glifgog.github.io/Stevens2026EscapeRoom/whodunit/">
+<meta property="og:title" content="The Keeper of the Gingerbread Lighthouse">
+<meta property="og:description" content="It vanished on Thanksgiving. Can you name the Keeper? A Stevens family mystery.">
+<meta property="og:image" content="https://glifgog.github.io/Stevens2026EscapeRoom/whodunit/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>The Keeper of the Gingerbread Lighthouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;500&family=Oswald:wght@400;500&family=Jost:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Detective game built on the same holiday letter. Separate page, separate saved progress:
+   it never reads or writes the escape room's saved game. Same palette and type as the escape room. */
+:root{color-scheme:light dark;--bred:light-dark(#C60C30,#ff6b81);--bblue:light-dark(#00338D,#7fa6ff);--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#465860);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#2d3e3d);--cork:light-dark(#c9a173,#5a4632);--red:#c62f2f}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;font-weight:300;line-height:1.1;text-wrap:balance;margin:0}
+.tag{font-family:Oswald,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--acc)}
+button{font:inherit;font-size:16px;color:inherit;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,light-dark(#e4d8c3,#2a3a42) 1.6px,transparent 2px),radial-gradient(circle,light-dark(#ece3d3,#22313a) 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:0 0,25px 31px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);position:relative;margin-bottom:16px}
+.card h2{font-size:clamp(28px,8vw,36px);margin:4px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--pine);color:var(--card);font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btn:focus-visible,.chip:focus-visible,.cell:focus-visible,.tabbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.muted{color:var(--soft);font-size:16px}
+.statsnote{font-size:12px;color:var(--soft);opacity:.75;text-align:center;margin:10px 0 0}
+.fb{min-height:24px;margin-top:10px;font-weight:500}.fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* top of a puzzle card: back link + hint pill, as in the escape room */
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ib{display:inline-flex;flex-direction:column;align-items:center;gap:4px;min-width:54px;padding:0;border:0;background:none;color:var(--soft);font:inherit;font-size:12px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;flex-shrink:0}
+.ib .ic{width:46px;height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.ib .ic svg{width:30px;height:30px}
+.tagic{width:26px;height:26px;vertical-align:-7px;margin-right:8px;color:var(--ink)}
+.ib[hidden]{display:none}
+.ibs{display:inline-flex;gap:8px}
+.hints{margin:2px 0 14px;display:grid;gap:8px}
+.hints p{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:16px}
+.hints p b{color:var(--acc);font-weight:500}
+/* the Keeper's notes and other paper evidence */
+.note{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 6px 12px;padding:14px 14px 14px 16px;margin:8px 0 16px;font-family:Caveat,"Bradley Hand",cursive;font-size:clamp(18.5px,5.15vw,22px);line-height:1.25;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);transform:rotate(-.6deg)}
+.note .sig{display:block;text-align:right;margin-top:6px}
+.note small{display:block;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.label{font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:14px 0 8px}
+.chips{display:grid;gap:8px}
+.chips.m{grid-template-columns:repeat(4,1fr)}
+.chips.p{grid-template-columns:repeat(2,1fr)}
+.chip{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;padding:4px 6px;font-size:15px;line-height:1.2}
+.chip[aria-pressed=true]{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 16%,var(--card));font-weight:500}
+.chip[aria-pressed=true]::before{content:"✓ ";color:var(--pine)}
+/* case board */
+.cork{background:var(--cork);border-radius:14px;padding:14px 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.25);margin:10px 0 4px}
+.pol{width:72px;background:#fffdf7;color:#1d2a26;border-radius:3px;padding:6px 6px 4px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;font-size:13px;font-weight:500}
+.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(2deg)}
+.pol .face{height:56px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:"Zilla Slab",serif;font-size:32px;color:#fff;margin-bottom:3px}
+.pol .pin{position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--red);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pol.out .face{filter:grayscale(1) opacity(.55)}
+.pol.out::after{content:"";position:absolute;inset:8px 6px 22px;background:linear-gradient(45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%)}
+.pol.mystery .face{background:#2b2f33}
+.lead{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:8px;background:var(--bg)}
+.lead h3{font-size:22px}
+.dots{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--pine);display:inline-block}
+.dots i.on{background:var(--pine)}
+.soon{font-size:15px;color:var(--soft)}
+/* notebook and evidence */
+details.nb{border-top:1px solid var(--line);padding:10px 0}
+details.nb:first-of-type{border-top:0}
+details.nb summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start}
+details.nb summary::-webkit-details-marker{display:none}
+details.nb summary::before{content:"›";color:var(--acc);font-weight:600;transition:transform .2s;display:inline-block}
+details.nb[open] summary::before{transform:rotate(90deg)}
+details.nb p{margin:8px 0 0 20px;color:var(--soft);font-size:16px}
+.struck{text-decoration:line-through;color:var(--soft)}
+.ev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.ev .src{font-size:13px;color:var(--soft)}
+.new{display:inline-block;font-size:11px;font-family:Oswald,sans-serif;letter-spacing:.06em;background:var(--acc);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+/* bottom tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs[hidden]{display:none}
+.tabs .in{display:flex;width:100%;max-width:560px}
+.tabbtn{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:13px;color:var(--soft);cursor:pointer;position:relative}
+.tabbtn svg{width:24px;height:24px}
+.tabbtn[aria-current=page]{color:var(--pine);font-weight:500}
+.tabbtn .new{position:absolute;top:0;left:calc(50% + 8px);margin:0}
+/* logic grid */
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer;line-height:1.15}
+.seg button[aria-pressed=true]{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 16%,var(--card));font-weight:500}
+.grid{display:grid;grid-template-columns:72px repeat(4,1fr);gap:4px;align-items:stretch}
+.grid .hd{font-size:12px;line-height:1.15;text-align:center;align-self:end;padding-bottom:2px;color:var(--soft);hyphens:manual}
+.grid .rh{font-size:14px;display:flex;align-items:center;font-weight:500}
+.cell{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;font-weight:600;cursor:pointer;padding:0}
+.cell.x{color:var(--soft)}
+.cell.y{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.clues{margin:6px 0 4px;padding-left:22px}
+.clues li{margin:4px 0}
+.result{border-radius:12px;padding:14px;background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1.5px solid var(--ok);margin-top:12px}
+.proto{border:1.5px dashed var(--acc);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.icon{border:1.5px solid var(--line);background:transparent;border-radius:999px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.icon svg{width:20px;height:20px}
+
+.pol .face img{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+.pol .why{display:block;font-size:10.5px;font-weight:400;color:#7a6f5f;line-height:1.15;margin-top:1px}
+.pol.lit{box-shadow:0 0 0 3px var(--acc),0 3px 8px rgba(0,0,0,.35)}
+button.pol{border:0;cursor:pointer;font:inherit}
+.stmt{background:var(--bg);border-radius:14px;padding:14px;margin:8px 0 6px;font-size:17px;line-height:1.9}
+.phr{display:inline;background:color-mix(in srgb,var(--acc) 10%,transparent);border-bottom:2px dashed var(--acc);padding:2px 3px;border-radius:4px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.phr:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.phr[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,transparent);border-bottom-style:solid;font-weight:500}
+.codenote{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 6px 12px;padding:8px 10px 10px;margin:4px 0 8px;box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
+.codenote small{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.keyline{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:2px 0 0}
+body.typing .tabs{display:none}
+.words{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin-top:6px}
+.word{display:flex;gap:3px}
+.lt{display:grid;gap:2px;width:28px;text-align:center}
+.lt b{font-family:Oswald,sans-serif;font-weight:500;font-size:18px;color:var(--bred)}
+.lt input{width:28px;height:34px;padding:0;text-align:center;border-radius:6px;border:1.5px solid var(--line);background:var(--card);font:500 18px Oswald,sans-serif;color:var(--ink);text-transform:uppercase}
+.lt input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.dial{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px}
+.dial svg{width:100%;max-width:236px;display:block;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.dial svg:active{cursor:grabbing}
+.dial .icon{width:44px;height:44px;font-size:18px}
+.wtip{font-size:14px;color:var(--soft);text-align:center;margin:2px 0 0}
+input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);text-transform:uppercase;letter-spacing:.06em;font:inherit;color:inherit}
+.phone{max-width:300px;margin:10px auto 0;border:1.5px solid var(--line);border-radius:28px;padding:16px;background:var(--bg)}
+.disp{font-family:Oswald,monospace;font-size:28px;letter-spacing:.08em;text-align:center;min-height:44px}
+.pstat{text-align:center;color:var(--soft);font-size:15px;min-height:24px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.keys button{min-height:54px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.keys button.call{background:var(--ok);color:#fff;border-color:var(--ok);font-size:16px}
+.vm{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--pine) 10%,var(--card));border:1px solid var(--line);margin-top:12px}
+.bubble{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.bubble b{display:block;font-size:14px;color:var(--acc);font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.facts{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:16px}
+.facts li span{color:var(--soft);font-size:13px;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:block}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:Oswald,sans-serif;letter-spacing:.12em;font-size:26px;padding:2px 14px;transform:rotate(-6deg);border-radius:6px;margin:6px 0 10px}
+.big{animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.scene{display:block;width:100%;height:auto;border-radius:10px;border:6px solid #fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);margin:6px 0 16px}
+.reveal{width:150px;margin:6px auto 14px;transform:rotate(-3deg)}
+.reveal .face{height:auto;aspect-ratio:1}
+.before{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+.before .pol{flex:0 0 40%;width:auto;max-width:170px;transform:rotate(-3deg)}
+.before .pol .face{height:auto;aspect-ratio:3/4}
+.before p{margin:0}
+@media (max-width:360px){.before{gap:10px}.before .pol{flex-basis:47%}.before p{font-size:15.5px;line-height:1.45}}
+.note .ln{display:block;padding-left:1em;text-indent:-1em}
+.note .h{white-space:nowrap}
+.klab{font:500 15px Oswald,sans-serif;letter-spacing:.06em;color:var(--soft);padding-bottom:2px}
+.gob{position:relative;display:inline-block;padding-top:28px;font:500 22px/1 Oswald,sans-serif;letter-spacing:.08em}
+.gob .r{color:var(--bred)}.gob .bl{color:var(--bblue)}
+.gob b{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.gob .arc{position:absolute;left:0;top:0;width:100%;height:30px;overflow:visible}
+.lt input{color:var(--bblue)}
+.new[hidden]{display:none}
+.hd-r{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.hd-r .icon{flex-shrink:0}
+@media (max-width:360px){header b{font-size:15px;line-height:1.25}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:inherit;font-size:16px;font-weight:600;cursor:pointer;line-height:1.2}
+.tool small{font-size:13px;font-weight:400;color:var(--soft)}
+.tool svg{width:48px;height:48px}
+.tool:active{transform:translateY(1px)}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header><b>The Keeper of the Gingerbread Lighthouse</b><span class="hd-r"><button class="icon" id="snd"></button></span></header>
+  <main id="app" aria-live="polite"></main>
+</div>
+<script>
+"use strict";
+const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
+const ICON_FOLDER='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2-2h8l3 3h15a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#D9B77E" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="10" y="15" width="16" height="12" rx="1" fill="#fff" stroke="currentColor" stroke-width="1.3" transform="rotate(-6 18 21)"/><path d="M13 20h9M13 23.5h7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" transform="rotate(-6 18 21)"/><rect x="23" y="23" width="11" height="5" rx="1" fill="#C60C30"/><text x="28.5" y="27" font-size="3.6" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">CASE</text></svg>',ICON_BOARD='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="26" rx="3" fill="#C9A06A" stroke="currentColor" stroke-width="1.8"/><rect x="8.5" y="12" width="9" height="11" rx="1" fill="#fff" stroke="currentColor" stroke-width="1.2" transform="rotate(-5 13 17.5)"/><rect x="22" y="13" width="9" height="11" rx="1" fill="#fff" stroke="currentColor" stroke-width="1.2" transform="rotate(4 26.5 18.5)"/><circle cx="13" cy="12" r="1.8" fill="#C60C30"/><circle cx="26.5" cy="13" r="1.8" fill="#C60C30"/><path d="M14 20 26 21" stroke="#C60C30" stroke-width="1.2"/></svg>';
+const LETTER='Stevens-holiday-letter-2026.pdf?v=1';
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app=$('#app');
+
+/* ---------- anonymous play stats -> the same Google Sheet as the escape room ("Case Events" tab) ---------- */
+const ENDPOINT='https://script.google.com/macros/s/AKfycbykowr1vSQo5GvT3R6NHG1ecLTOslLm1V2giM1xbCPClmg2ZVdXzmFFf7R99LnlgkvEyA/exec';
+const T_ORDER=['open','a1','a2','a3','b1','b2','b3','accuse'],T_NAMES=['Note by the cake stand','A: Note under the door','A: Rob’s alibi','A: Note in the mailbox','B: The recipe card','B: The coded note','B: Back of the recipe card','Accusation'];
+const T=(()=>{const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
+  const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)?'Android':'Other';
+  let pid=ls('escape-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);ls('escape-pid',pid);}
+  let seen={};try{seen=JSON.parse(ls('case-seen'))||{};}catch(e){}
+  let loc=ls('escape-loc'),locP=null;
+  const where=()=>loc!==null?Promise.resolve(loc):(locP=locP||fetch('https://free.freeipapi.com/api/v1/json').then(r=>r.json()).then(j=>{loc=String((j.countryCode==='US'?j.regionName:j.countryName)||'').slice(0,40);ls('escape-loc',loc);return loc;}).catch(()=>''));
+  const send=(ev,k,o={})=>{if(!ENDPOINT)return;const i=k==null?-1:T_ORDER.indexOf(k);where().then(l=>{try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({pid,ev:'c_'+ev,n:i<0?'':i+1,name:i<0?'':T_NAMES[i],sec:o.sec==null?'':Math.round(o.sec),detail:o.detail==null?'':String(o.detail),dev,loc:l})}).catch(()=>{});}catch(e){}});};
+  const keep=()=>ls('case-seen',JSON.stringify(seen));
+  return{
+    start(){seen={t0:Date.now()};keep();send('start');},
+    view(k){if(T_ORDER.indexOf(k)<0||seen[k])return;seen[k]=Date.now();keep();send('view',k);},
+    hint(k,n){send('hint',k,{detail:n});},
+    wrong(k,d){send('wrong',k,{detail:d});},
+    accuse(who){send('accuse','accuse',{detail:who});},
+    solve(k){const t=Date.now();send('solve',k,{sec:seen[k]?(t-seen[k])/1000:null});if(k==='accuse')send('finish',null,{sec:seen.t0?(t-seen.t0)/1000:null});}
+  };})();
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* answers are stored only as hashes, as in the escape room */
+const ANS={openMonth:'evvg54wy4t',open:'1k6ik44dwiy',a1Month:'16627vxww5q',a1City:'24z91n8ert9',a1:'2drzmj9y7xu',b1:'1innmt7em8l',b1per:['emsanmrfd8','s0ifz8eqe4','irdeswdys8','bypj2sfivf']};
+
+/* ---------- saved progress: its own key, never the escape room's ---------- */
+const KEY='stevens2026-case';
+const fresh=()=>({started:false,view:'board',done:{},hints:{},seen:{},grid:{},gtab:0});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null,MUTED=false;try{MUTED=localStorage.getItem('case-muted')==='1';}catch(e){}
+const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;};
+document.addEventListener('pointerdown',()=>actx(),{once:true});
+const bell=(f,t,dur,vol)=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t;[[1,1],[2.76,.35],[5.4,.12]].forEach(([m,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05);});};
+const tone=(f,t,dur,vol,type='sine')=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.setValueAtTime(vol,t0+dur-.02);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.02);};
+const pluck=(f,t,vol)=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t,o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=900;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+.35);o.connect(lp);lp.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+.4);};
+const SFX={
+  tap(){bell(1800,0,.05,.05);},
+  /* "a-ha!": a sneaky upright-bass walk, a quick upward glint, then a bright vibraphone ding */
+  aha(){pluck(98,0,.32);pluck(123.5,.1,.3);pluck(146.8,.2,.32);
+    const a=actx();if(a&&!MUTED){const t0=a.currentTime+.3,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(700,t0);o.frequency.exponentialRampToValueAtTime(2100,t0+.14);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.03);g.gain.linearRampToValueAtTime(0,t0+.15);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+.2);}
+    bell(1568,.44,1.3,.15);bell(1976,.46,1.1,.08);bell(2637,.5,.8,.04);},
+  ring(t){tone(440,t,1.6,.06);tone(480,t,1.6,.06);},
+  sit(){tone(913.8,0,.27,.08);tone(1370.6,.28,.27,.08);tone(1776.7,.56,.38,.08);},
+  beep(t){tone(1000,t,.35,.07);},
+  closed(){SFX.aha();[1047,1319,1568,2093].forEach((f,i)=>bell(f,1.3+i*.1,1,.12));}
+};
+const sndIcon=()=>{$('#snd').innerHTML=MUTED?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>';$('#snd').setAttribute('aria-label',MUTED?'Sound is off. Turn sound on':'Sound is on. Turn sound off');};
+$('#snd').onclick=()=>{MUTED=!MUTED;try{localStorage.setItem('case-muted',MUTED?'1':'0');}catch(e){}sndIcon();};
+
+/* ---------- the case ---------- */
+const ANS2={a2phrase:'20t2gv4tgkc',a2:'2c8l5r1p5b0',a3Month:'2edulk7umjt',a3Place:'2bybkwv59j7',a3:'1qmkxf7x422',b2:'10yytbmns27',b3:'u8s2l53kvu',keeper:'47uzp055k'};
+const PEOPLE=[['ROB','Rob','rob'],['KATJA','Katja','katja'],['KAYLA','Kayla','kayla'],['MINA','Mina','mina']];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CITIES=[['NEWORLEANS','New Orleans'],['LANCASTER','Lancaster'],['DAYTON','Dayton'],['ALEXANDRIA','Alexandria']];
+const PLACES=[['OREGON','Oregon'],['SOUTHDAKOTA','South Dakota'],['COLORADO','Colorado'],['NEWORLEANS','New Orleans']];
+const PATH_A=['a1','a2','a3'],PATH_B=['b1','b2','b3'];
+const STEPS={
+  open:{tag:'Thanksgiving night',title:'Note by the cake stand',
+    hints:['Which month had a big meal and a football win?','Read the November paragraph closely. Who was home?','November. Everyone was home for Thanksgiving, so mark all four.']},
+  a1:{tag:'Lead A · The Keeper’s Notes · 1 of 3',title:'Note under the door',
+    hints:['Which month mentions a holiday weekend and a new job?','Read September: who moved where? In the letter, “we” means Rob and Katja.','September, Dayton. Rob, Katja and Mina were there. Kayla wasn’t.']},
+  a2:{tag:'Lead A · The Keeper’s Notes · 2 of 3',title:'Rob’s alibi',
+    hints:['Two of Rob’s three claims are true.','Check who went where in August.','The overnight train to Chicago was Kayla’s trip in August, not Rob’s.']},
+  a3:{tag:'Lead A · The Keeper’s Notes · 3 of 3',title:'Note in the mailbox',
+    hints:['The Badlands are in which state?','Find South Dakota in the letter. Who went, and in which month?','March, South Dakota. Only Mina went, so Rob and Katja are cleared.']},
+  b1:{tag:'Lead B · The Crumb Trail · 1 of 3',title:'The recipe card',
+    hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']},
+  b2:{tag:'Lead B · The Crumb Trail · 2 of 3',title:'The coded note',
+    hints:['Turn the inside wheel. Each red coded letter is the blue real letter just outside it.','Follow the key’s arrow: turn the wheel until the red G sits right under the blue B. Then tap a box, and its coded letter lights up on the wheel. The first word is ATE.','The note says ATE IT AT HALFTIME.']},
+  b3:{tag:'Lead B · The Crumb Trail · 3 of 3',title:'Back of the recipe card',
+    hints:['The number is hiding in the baking instructions.','Put the digits in the order they appear: the temperature, then the two times.','Dial 350-1210.']},
+  accuse:{tag:'The accusation',title:'Who is the Keeper?',
+    hints:['The Keeper was at Thanksgiving, in Dayton and in South Dakota. Who else does the letter name at all three?','Read March again: who was Mina visiting?','Tiago.']}
+};
+const has=k=>!!S.done[k];
+const nextOf=path=>path.find(k=>!has(k));
+const pathDone=path=>path.every(has);
+
+/* who is crossed out on the board, and why */
+function out(){const o={};
+  if(has('a1'))o.KAYLA='Not at the move';
+  if(has('a3')){o.ROB='Not in S. Dakota';o.KATJA='Not in S. Dakota';}
+  if(has('b3')){o.KAYLA=o.KAYLA||'Not a cookie thief';o.MINA='“Not my girls”';}
+  return o;}
+
+/* notebook: a few short lines, each opens to more; cleared lines are struck through, not deleted */
+const NOTES=()=>[
+  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. By the end of the night it was gone, except for the candy lamp from the top.'],
+  ['The Keeper was at every moment in the notes.','Each note describes a moment from our 2026. Match it to the letter, then check who was there. Anyone missing from a moment can’t be the Keeper.'],
+  has('open')&&['Everyone was home for Thanksgiving.','The cake-stand note points to November. All four of us were there, so nobody is ruled out by it.'],
+  has('a1')&&['The Keeper was at the Dayton move in September. Kayla is cleared.','The note under the door points to Labor Day week, moving Mina to Dayton. Rob, Katja and Mina were there. Kayla wasn’t.'],
+  has('a2')&&['Rob fibbed about August. Keep an eye on him.','He claimed Kayla’s train trip to Chicago as his own.'],
+  has('a3')&&['The Keeper was in South Dakota in March. Rob and Katja are cleared.','Only Mina went, so the notes point at Mina.'],
+  has('b1')&&['Only the candy lamp was left. The thief wanted cookie.','Kayla made the hard-candy lamp, the one part nobody touched.'],
+  has('b2')&&['It was eaten at halftime of the Bills game.','Not stolen and hidden: eaten, at Thanksgiving.'],
+  has('b3')&&['Katja: not one of her girls. Rob is a cookie fiend.','“Between Rob and a certain someone, my cookie tin is empty in ten minutes.” So the crumbs point at Rob.'],
+  pathDone(PATH_A)&&pathDone(PATH_B)&&!has('accuse')&&['The leads disagree: the notes say Mina, the crumbs say Rob.','Mina was in South Dakota but isn’t a cookie thief. Rob loves cookies but wasn’t in South Dakota. Someone else fits both.'],
+  has('accuse')&&['Case closed: Tiago.','Tiago was at all three moments in the notes, and he is definitely not one of Katja’s girls.'],
+].filter(Boolean);
+
+/* ---------- small pieces ---------- */
+const hintLabel=k=>{const n=S.hints[k]||0;return n>=3?'':n===2?'Show the solution':n===1?'Another hint?':'Need a hint?';};
+const hintsHTML=k=>{const n=S.hints[k]||0;return n?`<div class="hints">${STEPS[k].hints.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(x)}</p>`).join('')}</div>`:'';};
+const backBtn=`<button class="ib" id="back" aria-label="Back to the case board"><span class="ic">${ICON_BOARD}</span>Board</button>`;
+const fileBtn=`<a class="ib" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)"><span class="ic">${ICON_FOLDER}</span>Case file</a>`;
+const HINT_IC='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24.5 24.5 34 34" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M24.5 24.5 34 34" stroke="#9A6B3A" stroke-width="4" stroke-linecap="round"/><circle cx="17" cy="17" r="11" fill="#EAF2F4" stroke="currentColor" stroke-width="2.4"/><text x="17" y="22.5" text-anchor="middle" font-family="Zilla Slab,Georgia,serif" font-weight="500" font-size="16" fill="#1d2a26">?</text></svg>';
+function cardTop(k){return `<div class="cardtop">${backBtn}<span class="ibs">${fileBtn}${has(k)?'':`<button class="ib q" id="hint" aria-label="${hintLabel(k)}"${hintLabel(k)?'':' hidden'}><span class="ic">${HINT_IC}</span>Hint</button>`}</span></div>
+  <h2>${esc(STEPS[k].title)}</h2>${hintsHTML(k)}`;}
+/* revealing a hint redraws the card; keep whatever the player had picked or typed */
+function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{
+  const keep=$$('[aria-pressed=true]').filter(c=>c.dataset.g).map(c=>c.dataset.g+'|'+c.dataset.v),inp=$('#ans')?$('#ans').value:null;
+  S.hints[k]=(S.hints[k]||0)+1;save();T.hint(k,S.hints[k]);render();
+  keep.forEach(x=>{const[g,v]=x.split('|');const c=$(`[data-g="${g}"][data-v="${v}"]`);if(c)c.setAttribute('aria-pressed','true');});
+  if(inp!=null&&$('#ans'))$('#ans').value=inp;};}
+function no(msg,d){T.wrong(S.view,d);say(msg);}
+function say(msg,good){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(good?'good':'bad');if(!good){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}}
+const chipsHTML=(items,cls,name)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
+function bindChips(){$$('.phr').forEach(c=>c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
+const picked=g=>$$(`[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
+function solved(k){if(!S.done[k])T.solve(k);S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
+const resultHTML=txt=>`<div class="result big">${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">To the case board</button></div>`;
+const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
+const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
+
+/* the crime scene: an AI-made picture of our own dining room the night of Thanksgiving */
+const SCENE=`<img class="scene" src="img/scene.jpg?v=4" width="1200" height="675" alt="Our Thanksgiving table late at night: an empty white cake stand covered in gingerbread crumbs and broken chocolate railing, the glowing candy lantern lying on its side, and a folded note card">`;
+
+/* ---------- views ---------- */
+function intro(){
+  app.innerHTML=`<section class="card"><div class="tag">A new case from the Stevens family</div><h2>The Keeper of the Gingerbread Lighthouse</h2>
+   <div class="before"><div class="pol"><span class="pin"></span><div class="face"><img src="img/before.jpg?v=3" width="420" height="560" alt="The gingerbread lighthouse, whole: white-iced tower, chocolate railing and a glowing candy lamp on top"></div>Thanksgiving dinner</div>
+    <p>After our British baking class in September, we baked a gingerbread copy of the lighthouse on the front of our holiday letter. It was the centerpiece of Thanksgiving dinner.</p></div>
+   ${SCENE}
+   <p>By the end of the night it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
+   <p class="muted">Keep our holiday letter handy. It’s your case file.</p>
+   <button class="btn wide" id="go">Open the case</button><p class="statsnote">Anonymous play stats on</p></section>`;
+  $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();T.start();render();};
+}
+
+function board(){
+  const o=out(),both=pathDone(PATH_A)&&pathDone(PATH_B);
+  const dots=path=>`<div class="dots">${path.map(k=>`<i class="${has(k)?'on':''}"></i>`).join('')}</div>`;
+  const pol=([k,n])=>`<div class="pol ${o[k]?'out':''}" aria-label="${n}${o[k]?', cleared: '+o[k]:''}"><span class="pin"></span><div class="face">${face(k)}</div>${n}${o[k]?`<span class="why">${esc(o[k])}</span>`:''}</div>`;
+  const mystery=has('accuse')?`<div class="pol lit"><span class="pin"></span><div class="face"><img src="img/keeper.jpg" alt=""></div>Tiago<span class="why">The Keeper</span></div>`
+    :`<div class="pol mystery ${both?'lit':''}" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div>`;
+  const lead=(name,sub,path,verdict)=>{const nx=nextOf(path);return `<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(path)}
+    ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Lead complete.</b> ${verdict}</p>`}</div>`;};
+  app.innerHTML=`<section class="card"><div class="tag">${ICON_BOARD.replace('<svg ','<svg class="tagic" ')}Case board</div><h2>${has('accuse')?'Case closed':'Who is the Keeper?'}</h2>
+   <div class="cork">${PEOPLE.map(pol).join('')}${mystery}</div>
+   ${!has('open')?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
+   ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both leads are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}
+   ${has('accuse')?`<div class="lead"><div class="tag">Solved</div><h3>Tiago was the Keeper.</h3><button class="btn" data-go="finale">See the ending again</button></div>`:''}
+   ${lead('Lead A · The Keeper’s Notes','Who could have been there?',PATH_A,has('b3')?'The notes pointed to Mina, but she can’t be the Keeper: Katja’s voicemail ruled out her girls.':'The notes point to Mina.')}
+   ${lead('Lead B · The Crumb Trail','What happened, and who would do it?',PATH_B,has('a3')?'The crumbs pointed to Rob, but he can’t be the Keeper: he wasn’t in South Dakota.':'The crumbs point to Rob.')}
+   ${has('open')&&!both?'<p class="muted" style="margin-top:12px">Stuck? Try the other lead.</p>':''}
+   <div class="tools"><button class="tool" data-go="notebook"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="7" width="22" height="28" rx="3" fill="#F6EFD9" stroke="currentColor" stroke-width="1.8"/><path d="M13 16h14M13 21h14M13 26h9" stroke="var(--acc)" stroke-width="1.6" stroke-linecap="round"/><path d="M14 4v6M20 4v6M26 4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M28 24l5-5 2.5 2.5-5 5L27 28z" fill="var(--acc)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>Notebook<small>What we know</small></button><a class="tool" href="${LETTER}" target="_blank" rel="noopener" aria-label="Case file: our holiday letter (PDF, opens in a new tab)">${ICON_FOLDER}Case file<small>Our holiday letter</small></a></div></section>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+
+function notebook(){
+  app.innerHTML=`<section class="card"><div class="cardtop">${backBtn}</div><h2>Notebook</h2>
+   ${NOTES().map(([t,d])=>`<details class="nb"><summary><span>${esc(t)}</span></summary><p>${esc(d)}</p></details>`).join('')}
+   <div style="margin-top:22px;text-align:center"><button class="btn ghost" id="reset" style="min-height:38px;padding:0 16px;font-size:14px">Start the case over</button><p class="statsnote">Anonymous play stats on</p></div></section>`;
+  $('#back').onclick=()=>go('board');$('#reset').onclick=resetCase;
+}
+
+/* opening: month + who was there */
+function pOpen(){
+  const k='open';
+  app.innerHTML=`<section class="card">${cardTop(k)}${SCENE}
+   <div class="note"><span class="ln"><span class="h">The leaves were raked,</span> <span class="h">the sky stayed blue,</span></span><span class="ln"><span class="h">the table full,</span> <span class="h">the Bills came through.</span></span><span class="ln"><span class="h">Plates were cleared</span> <span class="h">and the game was won;</span></span><span class="ln"><span class="h">count the faces at home.</span> <span class="h">I was one.</span></span><span class="sig">– The Keeper</span></div>
+   ${has(k)?resultHTML('Everyone was home, so nobody is cleared yet. Two leads are now open.'):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const m=picked('month')[0],p=picked('people').sort();
+    if(!m)return say('Pick a month first.');
+    if(h('OPENMONTH'+m)!==ANS.openMonth)return no('That month doesn’t match the note. Look again.');
+    if(h('OPEN'+m+p.join(''))!==ANS.open)return no('Right month. Now check who was there.');
+    solved(k);};
+}
+
+/* A1: note under the door */
+function pA1(){
+  const k='a1';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note"><span class="ln"><span class="h">Boxes and tape</span> <span class="h">on a Labor Day drive,</span></span><span class="ln"><span class="h">a brand-new city,</span> <span class="h">a nine-to-five.</span></span><span class="ln"><span class="h">I hauled the couch</span> <span class="h">and held the door,</span></span><span class="ln"><span class="h">then swept up crumbs</span> <span class="h">from the empty floor.</span></span><span class="sig">– The Keeper</span></div>
+   ${has(k)?resultHTML('Kayla wasn’t at the move. <b>Kayla is cleared.</b>'):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Which city?</div>${chipsHTML(CITIES,'p','city')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('city')[0],p=picked('people').sort();
+    if(!m||!c)return say('Pick a month and a city.');
+    const mo=h('A1MONTH'+m)===ANS.a1Month,ci=h('A1CITY'+c)===ANS.a1City;
+    if(!mo&&!ci)return no('Neither the month nor the city fits. Look again.');
+    if(!mo)return no('Right city. Check the month.');
+    if(!ci)return no('Right month. Check the city.');
+    if(h('A1'+m+c+p.join(''))!==ANS.a1)return no('Right month and city. Now check who was there.');
+    solved(k);};
+}
+
+/* A2: Rob's statement, catch the fib */
+function pA2(){
+  const k='a2',ph=['In June I was at Emerald Isle,','in August I backpacked in Oregon,','and I even took the overnight train to Chicago!'];
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="bubble">“I can’t be the Keeper. ${has(k)?ph.join(' '):ph.map((t,i)=>`<span class="phr" role="button" tabindex="0" data-g="phrase" data-v="${i}" aria-pressed="false">${esc(t)}</span>`).join(' ')}”</div>
+   ${has(k)?resultHTML('That train was Kayla’s trip. <b>Rob fibbed.</b>'):`
+   <p class="muted">Rob is fibbing about something. Tap the part that isn’t true.</p>
+   <div class="label">Which month of the letter proves it?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const f=picked('phrase')[0],m=picked('month')[0];
+    if(f==null)return say('Tap the part of Rob’s story that isn’t true.');
+    if(h('A2PHRASE'+f)!==ANS2.a2phrase)return no('The letter backs that part up. Look for another.');
+    if(!m)return say('Right fib. Now pick the month that proves it.');
+    if(h('A2'+f+m)!==ANS2.a2)return no('Right fib, wrong month. Where does the letter mention that trip?');
+    solved(k);};
+}
+
+/* A3: note in the mailbox */
+function pA3(){
+  const k='a3';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note"><span class="ln"><span class="h">While snow still fell</span> <span class="h">on Hamilton’s hill,</span></span><span class="ln"><span class="h">I watched the Badlands,</span> <span class="h">wide and still,</span></span><span class="ln"><span class="h">a spring break,</span> <span class="h">a week out west.</span></span><span class="ln"><span class="h">I was there.</span> <span class="h">You know the rest.</span></span><span class="sig">– The Keeper</span></div>
+   ${has(k)?resultHTML('<b>Rob and Katja are cleared.</b> '+(has('b3')?'That leaves Mina, but Katja ruled out her girls. Who else?':'That leaves Mina.')):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Where?</div>${chipsHTML(PLACES,'p','place')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
+  bindTop(k);bindChips();if(has(k))return;
+  $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('place')[0],p=picked('people').sort();
+    if(!m||!c)return say('Pick a month and a place.');
+    const mo=h('A3MONTH'+m)===ANS2.a3Month,pl=h('A3PLACE'+c)===ANS2.a3Place;
+    if(!mo&&!pl)return no('Neither the month nor the place fits. Look again.');
+    if(!mo)return no('Right place. Check the month.');
+    if(!pl)return no('Right month. Check the place.');
+    if(h('A3'+m+c+p.join(''))!==ANS2.a3)return no('Right month and place. Now check who was there.');
+    solved(k);};
+}
+
+/* B1: three-way logic grid: bakers × parts, bakers × trips, parts × trips */
+const BAKERS=[['ROB','Rob'],['KATJA','Katja'],['KAYLA','Kayla'],['MINA','Mina']];
+const PARTS=[['TOWER','Tower'],['ROCKS','Rocks'],['RAILING','Railing'],['LAMP','Candy lamp']];
+const TRIPS=[['COLORADO','Colo\u00adrado'],['EMERALD','Emer\u00adald Isle'],['OREGON','Oregon'],['NYC','NYC']];
+const GRIDS=[{name:'Baker × Part',rows:BAKERS,cols:PARTS},{name:'Baker × Trip',rows:BAKERS,cols:TRIPS},{name:'Part × Trip',rows:PARTS,cols:TRIPS}];
+function pB1(){
+  const k='b1',g=S.gtab||0,G=GRIDS[g];
+  const cell=(r,c)=>S.grid[`${g}:${r}:${c}`]||0;
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note" style="font-size:20px"><span class="ln"><span class="h">Gingerbread Lighthouse:</span> <span class="h">tower, rocks, railing,</span> <span class="h">candy lamp.</span></span><span class="ln"><span class="h">Each of us baked one part,</span> <span class="h">each inspired</span> <span class="h">by a 2026 trip.</span></span></div>
+   ${has(k)?resultHTML('Only Kayla’s candy lamp was left. <b>The thief wanted cookie.</b>'):`
+   <ol class="clues">
+    <li>Each baker was inspired by a 2026 trip they actually went on.</li>
+    <li>The candy lamp was inspired by a trip only one of the four took.</li>
+    <li>The rocks were inspired by a beach.</li>
+    <li>The Habitat volunteer’s part was not inspired by the sand dunes.</li>
+    <li>The baker in sunglasses on the cover photo made the tower.</li></ol>
+   <div class="seg" role="group" aria-label="Which grid">${GRIDS.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===g}">${x.name}</button>`).join('')}</div>
+   <div class="grid" role="grid" aria-label="${G.name}"><span></span>${G.cols.map(([,l])=>`<span class="hd">${esc(l)}</span>`).join('')}
+    ${G.rows.map(([rv,rl],r)=>`<span class="rh">${esc(rl)}</span>${G.cols.map(([cv,cl],c)=>{const v=cell(r,c);return `<button class="cell ${v===1?'x':v===2?'y':''}" data-r="${r}" data-c="${c}" aria-label="${esc(rl)} and ${esc(cl)}: ${v===1?'no':v===2?'yes':'blank'}">${v===1?'✕':v===2?'✓':''}</button>`;}).join('')}`).join('')}</div>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">Tap a square: once for ✕, twice for ✓, a third time to clear. One ✓ per row and column.</p>
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check my grid</button>`}</section>`;
+  bindTop(k);if(has(k))return;
+  $$('.seg button').forEach(b=>b.onclick=()=>{S.gtab=+b.dataset.t;save();render();});
+  /* tap cycles blank → ✕ → ✓ → blank. No automatic ✕ marks (players can undo freely),
+     and only one ✓ per row and per column: a blocked ✓ goes straight back to blank. */
+  $$('.cell').forEach(b=>b.onclick=()=>{SFX.tap();const r=+b.dataset.r,c=+b.dataset.c,key=`${g}:${r}:${c}`;let v=((S.grid[key]||0)+1)%3,msg='';
+    if(v===2){const taken=[0,1,2,3].some(i=>(i!==c&&S.grid[`${g}:${r}:${i}`]===2)||(i!==r&&S.grid[`${g}:${i}:${c}`]===2));if(taken){v=0;msg='Only one ✓ per row and column. Clear the other ✓ first.';}}
+    S.grid[key]=v;save();render();if(msg)say(msg);
+    const nb=$(`.cell[data-r="${r}"][data-c="${c}"]`);if(nb)nb.focus();});
+  $('#chk').onclick=()=>{
+    const yes=(gi,r)=>{const cs=[0,1,2,3].filter(c=>S.grid[`${gi}:${r}:${c}`]===2);return cs.length===1?cs[0]:-1;};
+    const rows=BAKERS.map((b,r)=>({b:b[0],p:yes(0,r),t:yes(1,r)}));
+    if(rows.some(x=>x.p<0||x.t<0))return say('Mark one ✓ for each baker in the Baker × Part and Baker × Trip grids.');
+    const order=['KATJA','KAYLA','MINA','ROB'],by=Object.fromEntries(rows.map(x=>[x.b,x.b+PARTS[x.p][0]+TRIPS[x.t][0]]));
+    if(h('B1'+order.map(b=>by[b]).join(''))===ANS.b1)return solved(k);
+    const right=order.filter((b,i)=>h('B1'+by[b])===ANS.b1per[i]).length;
+    no(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
+}
+
+/* B2: the coded note and a round decoder wheel.
+   Outer ring: plain letters, fixed, A at the top. Inner ring: coded letters, turned by dragging or the arrows.
+   The answer is typed one letter per box right under each coded letter, so note, wheel and answer share one screen. */
+const CODE=['FYJ','NY','FY','MFQKYNRJ'],ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function pB2(){
+  const k='b2';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   ${has(k)?resultHTML('ATE IT AT HALFTIME. <b>It was eaten, not stolen.</b>'):`
+   <div class="dial"><button class="icon" id="wl" aria-label="Turn the inner wheel left">◀</button><div id="wheelbox"></div><button class="icon" id="wr" aria-label="Turn the inner wheel right">▶</button></div>
+   <div class="codenote"><div class="keyline"><span class="klab">Key:</span><span class="gob" id="gob"><svg class="arc" aria-hidden="true"></svg><span class="r"><b id="kG">G</b>O</span> <span class="bl"><b id="kB">B</b>ILLS!</span></span></div>
+    <div class="words">${CODE.map((w,wi)=>`<div class="word">${[...w].map((c,ci)=>`<label class="lt"><b>${c}</b>${has(k)?`<input value="${ABC[(ABC.indexOf(c)+21)%26]}" disabled aria-label="${c}">`:`<input inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-c="${c}" aria-label="Coded ${c}, word ${wi+1}">`}</label>`).join('')}</div>`).join('')}</div></div>
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:4px">Check</button>`}</section>`;
+  bindTop(k);if(has(k))return;
+  /* draw the wheel once; turning only changes the inner ring's rotation, so typed letters stay put */
+  const R=150,step=360/26,pos=(r,a)=>[R+r*Math.sin(a*Math.PI/180),R-r*Math.cos(a*Math.PI/180)];
+  const ring=(r,cls,col)=>[...ABC].map((c,i)=>{const[x,y]=pos(r,i*step);return `<text class="${cls}" data-l="${c}" x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Oswald,sans-serif" font-size="17" font-weight="500" style="fill:${col}">${c}</text>`;}).join('');
+  $('#wheelbox').innerHTML=`<svg viewBox="0 0 300 300" role="slider" tabindex="0" aria-label="Decoder wheel" aria-valuemin="0" aria-valuemax="25">
+    <circle cx="150" cy="150" r="146" style="fill:var(--paper);stroke:var(--line)" stroke-width="2"/>
+    <circle cx="150" cy="150" r="106" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>
+    <circle cx="150" cy="150" r="66" style="fill:var(--paper);stroke:var(--line)" stroke-width="1.5"/>
+    <path d="M142 0 H158 L150 9 Z" style="fill:var(--bblue)"/>
+    <g id="hl"></g>${ring(126,'po','var(--bblue)')}
+    <g id="inner">${[...ABC].map((c,i)=>{const[x1,y1]=pos(106,i*step+step/2),[x2,y2]=pos(66,i*step+step/2);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(--line)"/>`;}).join('')}${ring(86,'pi','var(--bred)')}</g>
+    <text x="150" y="146" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--bblue)">REAL OUTSIDE</text>
+    <text x="150" y="164" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--bred)">CODED INSIDE</text></svg>`;
+  const svg=$('#wheelbox svg'),inner=$('#inner');let ang=-(S.wheel||0)*step,focusC=null;
+  const off=()=>((Math.round(-ang/step)%26)+26)%26;
+  /* letters stay upright while the ring turns */
+  const draw=()=>{inner.setAttribute('transform',`rotate(${ang} 150 150)`);$$('.pi').forEach(t=>t.setAttribute('transform',`rotate(${-ang} ${t.getAttribute('x')} ${(+t.getAttribute('y')-6)})`));
+    svg.setAttribute('aria-valuenow',off());svg.setAttribute('aria-valuetext',`Real A is over coded ${ABC[off()]}`);mark();};
+  /* highlight the coded letter of the box being typed in, and the real letter outside it */
+  const mark=()=>{const g=$('#hl');if(!focusC){g.innerHTML='';return;}const ci=ABC.indexOf(focusC),pi=((ci-off())%26+26)%26,a=pi*step;
+    const[x,y]=pos(106,a);g.innerHTML=`<circle cx="${pos(126,a)[0].toFixed(1)}" cy="${pos(126,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--bblue) 20%,transparent)"/><circle cx="${pos(86,a)[0].toFixed(1)}" cy="${pos(86,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--bred) 20%,transparent)"/>`;};
+  const settle=()=>{ang=-off()*step;S.wheel=off();save();draw();};
+  const turn=d=>{ang-=d*step;SFX.tap();settle();};
+  $('#wl').onclick=()=>turn(-1);$('#wr').onclick=()=>turn(1);
+  svg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){turn(-1);e.preventDefault();}if(e.key==='ArrowRight'||e.key==='ArrowUp'){turn(1);e.preventDefault();}});
+  let last=null,lastStep=null;const at=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;};
+  svg.addEventListener('pointerdown',e=>{last=at(e);lastStep=off();svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{if(last==null)return;const a=at(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;ang+=d;last=a;draw();if(off()!==lastStep){lastStep=off();SFX.tap();}});
+  const up=()=>{if(last==null)return;last=null;settle();};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  draw();
+  /* key: an arching arrow from the G in GO to the B in BILLS, measured from where the letters actually land */
+  const arc=()=>{const box=$('#gob'),G=$('#kG'),B=$('#kB');if(!box||!G||!B)return;const r=box.getBoundingClientRect(),g=G.getBoundingClientRect(),b=B.getBoundingClientRect();
+    const x1=g.left-r.left+g.width/2,x2=b.left-r.left+b.width/2,y=27,top=1,w=r.width;
+    box.querySelector('.arc').setAttribute('viewBox',`0 0 ${w} 30`);
+    box.querySelector('.arc').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs><path d="M${x1} ${y} C ${x1} ${top}, ${x2} ${top}, ${x2} ${y-2}" fill="none" style="stroke:var(--ink)" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ah)"/>`;};
+  arc();if(document.fonts)document.fonts.ready.then(arc);addEventListener('resize',arc);
+  /* letter boxes: typing moves to the next box, backspace to the previous */
+  const boxes=$$('.lt input');
+  boxes.forEach((b,i)=>{
+    b.onfocus=()=>{focusC=b.dataset.c;mark();b.select();
+      /* on a phone the keyboard covers the lower half: keep the wheel and the boxes in view together */
+      if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('.dial')&&$('.dial').scrollIntoView({block:'start',behavior:'smooth'}),350);};
+    b.oninput=()=>{b.value=b.value.replace(/[^a-z]/gi,'').slice(-1).toUpperCase();S.b2txt=boxes.map(x=>x.value||' ').join('');save();if(b.value&&boxes[i+1])boxes[i+1].focus();};
+    b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1]){boxes[i-1].focus();boxes[i-1].value='';e.preventDefault();}if(e.key==='Enter')chk();};});
+  if(S.b2txt)boxes.forEach((b,i)=>b.value=(S.b2txt[i]||'').trim());
+  const chk=()=>{const v=boxes.map(x=>x.value).join('');
+    if(v.length<boxes.length)return say('Fill in every box first.');
+    if(h('B2'+v)===ANS2.b2)return solved(k);
+    no(off()===5?'Some letters are off. Read each coded letter’s outside neighbor again.':'Not yet. Set the wheel with the key first: G goes under B.');};
+  $('#chk').onclick=chk;
+}
+
+/* B3: call Katja's kitchen */
+let dialed='',calling=false;
+function pB3(){
+  const k='b3';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note" style="font-size:21px"><span class="ln"><span class="h">Bake at 350°</span> <span class="h">for 12 minutes.</span></span><span class="ln"><span class="h">Cool 10 minutes</span> <span class="h">before you build.</span></span><span class="ln"><span class="h">Questions?</span> <span class="h">Call Katja’s kitchen.</span></span></div>
+   ${has(k)?`<div class="vm"><b>Voicemail from Katja</b><p style="margin:6px 0 0">“Hi, you’ve reached Katja’s kitchen. If you’re calling about cookies: between Rob and a certain someone, my cookie tin is empty in ten minutes. And no, it’s not one of my girls. Leave a message!”</p></div>`+resultHTML('<b>Kayla and Mina are cleared.</b> '+(has('a3')?'That leaves Rob, but he wasn’t in South Dakota. Who else?':'That leaves Rob, the cookie fiend.')):`
+   <div class="phone"><div class="disp" id="disp" aria-live="polite">${dialed?dialed.replace(/^(\d{3})(\d)/,'$1-$2'):'&nbsp;'}</div><div class="pstat" id="pst"></div>
+    <div class="keys">${['1','2','3','4','5','6','7','8','9','⌫','0','Call'].map(x=>`<button data-k="${x}" class="${x==='Call'?'call':''}" aria-label="${x==='⌫'?'Delete':x}">${x}</button>`).join('')}</div></div>
+   <div class="fb" id="fb" role="status"></div>`}</section>`;
+  bindTop(k);if(has(k))return;
+  const show=()=>{$('#disp').innerHTML=dialed?esc(dialed.replace(/^(\d{3})(\d)/,'$1-$2')):'&nbsp;';};
+  $$('.keys button').forEach(b=>b.onclick=()=>{if(calling)return;const x=b.dataset.k;
+    if(x==='⌫'){dialed=dialed.slice(0,-1);show();return;}
+    if(x==='Call'){
+      if(dialed.length<7)return say('Dial all seven digits first.');
+      calling=true;$('#fb').textContent='';
+      if(h('B3'+dialed)===ANS2.b3){$('#pst').textContent='Calling…';SFX.ring(0);SFX.ring(3);
+        setTimeout(()=>{$('#pst').textContent='Voicemail';SFX.beep(0);},5200);
+        setTimeout(()=>{calling=false;dialed='';solved(k);},6200);}
+      else{$('#pst').textContent='Calling…';SFX.sit();
+        setTimeout(()=>{calling=false;$('#pst').textContent='';no('The number you have dialed is not in service.');},1300);}
+      return;}
+    if(dialed.length<7){dialed+=x;bell(700+Number(x)*40,0,.12,.05);show();}});
+}
+
+/* the accusation: rebuttals, then the twist */
+const REBUT={
+  ROB:'Guilty of loving cookies, sure. But was I in South Dakota in March? Check the Keeper’s notes.',
+  KATJA:'I baked it! Why would I eat my own masterpiece? Besides, I wasn’t in South Dakota either.',
+  KAYLA:'I wasn’t at the Dayton move in September. Check the letter.',
+  MINA:'Gingerbread’s not really my favorite, and Mom said it wasn’t one of her girls. Read March and September again. Who was I visiting? Who met us in Dayton?'};
+function pAccuse(){
+  const k='accuse',who=S.accused,o=out();
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <ul class="facts"><li><span>What</span>Eaten, not stolen</li><li><span>When</span>Thanksgiving, at halftime of the Bills game</li><li><span>The notes say</span>The Keeper was home at Thanksgiving, at the Dayton move, and in South Dakota</li><li><span>The crumbs say</span>A cookie fiend who isn’t one of Katja’s girls</li></ul>
+   <div class="label">Tap a suspect to accuse them</div>
+   <div class="cork">${PEOPLE.map(([v,n])=>`<button class="pol ${o[v]?'out':''}" data-acc="${v}" aria-label="Accuse ${n}"><span class="pin"></span><div class="face">${face(v)}</div>${n}</button>`).join('')}
+    <button class="pol mystery ${S.minaSaid?'lit':''}" data-acc="OTHER" aria-label="Accuse someone else"><span class="pin"></span><div class="face">?</div>Someone else</button></div>
+   ${who&&REBUT[who]?`<div class="bubble big"><b>${esc(PEOPLE.find(p=>p[0]===who)[1])} objects</b>“${esc(REBUT[who])}”</div>`:''}
+   ${who==='OTHER'?`<div class="label">Who? Type a name from the letter</div><input type="text" id="ans" autocomplete="off" spellcheck="false" aria-label="Name">${checkBtn}`:''}
+  </section>`;
+  bindTop(k);
+  $$('[data-acc]').forEach(b=>b.onclick=()=>{SFX.tap();if(S.accused!==b.dataset.acc)T.accuse(b.dataset.acc);S.accused=b.dataset.acc;if(b.dataset.acc==='MINA')S.minaSaid=true;save();render();const a=$('#ans'),bb=$('.bubble');if(a)a.focus();else if(bb)bb.scrollIntoView({behavior:'smooth',block:'center'});});
+  if(who==='OTHER'){const chk=()=>{const v=$('#ans').value;if(!v.trim())return say('Type a name.');
+      if(h('KEEPER'+v)===ANS2.keeper){S.view='finale';return solved(k);}
+      const n=v.toUpperCase().replace(/[^A-Z]/g,'');
+      const why={MINA:'Mina was at all three moments, but Katja’s voicemail ruled out her girls.',KAYLA:'Kayla wasn’t at the Dayton move or in South Dakota.',ROB:'Rob loves cookies, but he wasn’t in South Dakota in March.',KATJA:'Katja wasn’t in South Dakota in March, and she baked it!'}[n];
+      no(why||'That name isn’t at all three moments in the letter. Try again.',why?n:'other');};
+    $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk();};}
+}
+
+/* the ending */
+function finale(){
+  app.innerHTML=`<section class="card"><div class="tag">The Keeper unmasked</div><h2>It was Tiago.</h2>
+   <div class="pol reveal big"><span class="pin"></span><div class="face"><img src="img/keeper.jpg" alt="Tiago"></div>Tiago, the Keeper</div>
+   <div class="stamp big">CASE CLOSED</div>
+   <div class="bubble"><b>Tiago confesses</b>“Okay, okay. It was me. Katja’s cookies have been on my mind since September, and then she builds a whole lighthouse out of them? I took one bite of the railing at halftime… and then the Bills scored.”</div>
+   <div class="note"><small>One last note</small><span class="ln"><span class="h">A lighthouse</span> <span class="h">made of cookie?</span></span><span class="ln">I’m only human.</span><span class="sig">– The Keeper (Tiago)</span></div>
+   <p>Why it had to be him: Tiago is in the letter at all three moments in the notes (South Dakota in March, the Dayton move in September, Thanksgiving in November), and he is definitely not one of Katja’s girls.</p>
+   <p class="muted">A new lighthouse is already in the oven. This time the cookie jar has a lock.</p>
+   <button class="btn wide" id="toboard">Back to the case board</button></section>`;
+}
+
+/* ---------- navigation ---------- */
+const PUZ={open:pOpen,a1:pA1,a2:pA2,a3:pA3,b1:pB1,b2:pB2,b3:pB3,accuse:pAccuse,finale};
+/* a puzzle can only be opened once the step before it is solved */
+const READY={open:()=>true,a1:()=>has('open'),a2:()=>has('a1'),a3:()=>has('a2'),b1:()=>has('open'),b2:()=>has('b1'),b3:()=>has('b2'),accuse:()=>pathDone(PATH_A)&&pathDone(PATH_B),finale:()=>has('accuse')};
+function go(v){S.view=v;save();render();window.scrollTo(0,0);}
+function render(){
+  if(!S.started)return intro();
+  let v=S.view;if(PUZ[v]&&!READY[v]())v=S.view='board';
+  (PUZ[v]||{board,notebook}[v]||board)();
+  if(PUZ[v]&&!has(v))T.view(v);
+  const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
+}
+document.addEventListener('focusin',e=>{if(e.target.matches('input'))document.body.classList.add('typing');});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input'))document.body.classList.remove('typing');},50));
+const resetCase=()=>{if(confirm('Start the case over? Your progress in this case will be cleared.')){S=fresh();save();render();window.scrollTo(0,0);}};
+sndIcon();render();
+
+</script>
+</body>
+</html>

@@ -306,8 +306,8 @@ function board(){
    ${!has('open')?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
    ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both paths are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}
    ${has('accuse')?`<div class="lead"><div class="tag">Solved</div><h3>Tiago was the Keeper.</h3><button class="btn" data-go="finale">See the ending again</button></div>`:''}
-   ${lead('Path A · The Keeper’s Log','Who could have been there?',PATH_A,'The log points to Mina.')}
-   ${lead('Path B · The Crumb Trail','What happened, and who would do it?',PATH_B,'The crumbs point to Rob.')}
+   ${lead('Path A · The Keeper’s Log','Who could have been there?',PATH_A,has('b3')?'The log pointed to Mina, but she can’t be the Keeper: Katja’s voicemail ruled out her girls.':'The log points to Mina.')}
+   ${lead('Path B · The Crumb Trail','What happened, and who would do it?',PATH_B,has('a3')?'The crumbs pointed to Rob, but he can’t be the Keeper: he wasn’t in South Dakota.':'The crumbs point to Rob.')}
    ${oneDone?'<p class="muted" style="margin-top:12px">One path done. Now work the other one.</p>':has('open')&&!both&&(has('a1')!==has('b1'))?'<p class="muted" style="margin-top:12px">Stuck? Try the other path.</p>':''}</section>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
@@ -383,7 +383,7 @@ function pA3(){
   const k='a3';
   app.innerHTML=`<section class="card">${cardTop(k)}
    <div class="note"><small>Tucked in the mailbox</small>While snow still fell on Hamilton’s hill,<br>I watched the Badlands, wide and still,<br>on a spring break, a week out west.<br>I was there. You know the rest.<span class="sig">– The Keeper</span></div>
-   ${has(k)?resultHTML('March, South Dakota. Only Mina went, so <b>Rob and Katja are cleared</b>. The log now points to one person: Mina.'):`
+   ${has(k)?resultHTML('March, South Dakota. Only Mina went, so <b>Rob and Katja are cleared</b>. '+(has('b3')?'That leaves Mina… except Katja’s voicemail said it wasn’t one of her girls. So it can’t be Mina either. Who else could it be?':'The log now points to one person: Mina.')):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Where?</div>${chipsHTML(PLACES,'p','place')}
    <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
@@ -503,7 +503,7 @@ function pB3(){
   const k='b3';
   app.innerHTML=`<section class="card">${cardTop(k)}
    <div class="note" style="font-size:21px"><small>Back of the recipe card</small>Bake at 350° for 12 minutes.<br>Cool 10 minutes before you build.<br>Questions? Call Katja’s kitchen.</div>
-   ${has(k)?`<div class="vm"><b>Voicemail from Katja</b><p style="margin:6px 0 0">“Hi, you’ve reached Katja’s kitchen. If you’re calling about cookies: between Rob and a certain someone, my cookie tin is empty in ten minutes. And no, it’s not one of my girls. Leave a message!”</p></div>`+resultHTML('Katja says it’s not one of her girls, so <b>Kayla and Mina are cleared</b> by the crumbs. That leaves Rob, a known cookie fiend.'):`
+   ${has(k)?`<div class="vm"><b>Voicemail from Katja</b><p style="margin:6px 0 0">“Hi, you’ve reached Katja’s kitchen. If you’re calling about cookies: between Rob and a certain someone, my cookie tin is empty in ten minutes. And no, it’s not one of my girls. Leave a message!”</p></div>`+resultHTML('Katja says it’s not one of her girls, so <b>Kayla and Mina are cleared</b> by the crumbs. '+(has('a3')?'That leaves Rob, a known cookie fiend… except the Keeper’s log already cleared him: he wasn’t in South Dakota. So it can’t be Rob either. Who else could it be?':'That leaves Rob, a known cookie fiend.')):`
    <div class="phone"><div class="disp" id="disp" aria-live="polite">${dialed?dialed.replace(/^(\d{3})(\d)/,'$1-$2'):'&nbsp;'}</div><div class="pstat" id="pst"></div>
     <div class="keys">${['1','2','3','4','5','6','7','8','9','⌫','0','Call'].map(x=>`<button data-k="${x}" class="${x==='Call'?'call':''}" aria-label="${x==='⌫'?'Delete':x}">${x}</button>`).join('')}</div></div>
    <div class="fb" id="fb" role="status"></div>`}</section>`;

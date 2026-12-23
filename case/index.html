@@ -291,14 +291,17 @@ function pB1(){
    <div class="seg" role="group" aria-label="Which grid">${GRIDS.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===g}">${x.name}</button>`).join('')}</div>
    <div class="grid" role="grid" aria-label="${G.name}"><span></span>${G.cols.map(([,l])=>`<span class="hd">${esc(l)}</span>`).join('')}
     ${G.rows.map(([rv,rl],r)=>`<span class="rh">${esc(rl)}</span>${G.cols.map(([cv,cl],c)=>{const v=cell(r,c);return `<button class="cell ${v===1?'x':v===2?'y':''}" data-r="${r}" data-c="${c}" aria-label="${esc(rl)} and ${esc(cl)}: ${v===1?'no':v===2?'yes':'blank'}">${v===1?'✕':v===2?'✓':''}</button>`;}).join('')}`).join('')}</div>
-   <p class="muted" style="font-size:14px;margin:8px 0 0">Tap a square: once for ✕, twice for ✓, again to clear.</p>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">Tap a square: once for ✕, twice for ✓, a third time to clear. One ✓ per row and column.</p>
    <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check my grid</button>`}</section>`;
   bindTop(k);
   if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
   $$('.seg button').forEach(b=>b.onclick=()=>{S.gtab=+b.dataset.t;save();render();});
-  $$('.cell').forEach(b=>b.onclick=()=>{SFX.tap();const r=+b.dataset.r,c=+b.dataset.c,key=`${g}:${r}:${c}`,v=((S.grid[key]||0)+1)%3;S.grid[key]=v;
-    if(v===2)for(let i=0;i<4;i++){if(i!==c&&!S.grid[`${g}:${r}:${i}`])S.grid[`${g}:${r}:${i}`]=1;if(i!==r&&!S.grid[`${g}:${i}:${c}`])S.grid[`${g}:${i}:${c}`]=1;}
-    save();render();});
+  /* tap cycles blank → ✕ → ✓ → blank. No automatic ✕ marks (players can undo freely),
+     and only one ✓ per row and per column: a blocked ✓ goes straight back to blank. */
+  $$('.cell').forEach(b=>b.onclick=()=>{SFX.tap();const r=+b.dataset.r,c=+b.dataset.c,key=`${g}:${r}:${c}`;let v=((S.grid[key]||0)+1)%3,msg='';
+    if(v===2){const taken=[0,1,2,3].some(i=>(i!==c&&S.grid[`${g}:${r}:${i}`]===2)||(i!==r&&S.grid[`${g}:${i}:${c}`]===2));if(taken){v=0;msg='Only one ✓ per row and column. Clear the other ✓ first.';}}
+    S.grid[key]=v;save();render();if(msg)say(msg);
+    const nb=$(`.cell[data-r="${r}"][data-c="${c}"]`);if(nb)nb.focus();});
   $('#chk').onclick=()=>{
     const yes=(gi,r)=>{const cs=[0,1,2,3].filter(c=>S.grid[`${gi}:${r}:${c}`]===2);return cs.length===1?cs[0]:-1;};
     const rows=BAKERS.map((b,r)=>({b:b[0],p:yes(0,r),t:yes(1,r)}));

@@ -224,7 +224,7 @@ const STEPS={
   b1:{tag:'Lead B · The Crumb Trail · 1 of 3',title:'Who baked what',
     hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']},
   b2:{tag:'Lead B · The Crumb Trail · 2 of 3',title:'The coded note',
-    hints:['The key’s arrow goes from the G in GO to the B in BILLS: turn the inside wheel until the coded G sits right under the real B.','Now tap a box: its coded letter lights up on the inside ring. Type the real letter just outside it. The first word is ATE.','The note says ATE IT AT HALFTIME.']},
+    hints:['Turn the inside wheel. Each red coded letter is the blue real letter just outside it.','Follow the key’s arrow: turn the wheel until the red G sits right under the blue B. Then tap a box, and its coded letter lights up on the wheel. The first word is ATE.','The note says ATE IT AT HALFTIME.']},
   b3:{tag:'Lead B · The Crumb Trail · 3 of 3',title:'Katja’s kitchen',
     hints:['The number is hiding in the baking instructions.','Put the digits in the order they appear: the temperature, then the two times.','Dial 350-1210.']},
   accuse:{tag:'The accusation',title:'Who is the Keeper?',
@@ -464,7 +464,6 @@ function pB2(){
    <div class="dial"><button class="icon" id="wl" aria-label="Turn the inner wheel left">◀</button><div id="wheelbox"></div><button class="icon" id="wr" aria-label="Turn the inner wheel right">▶</button></div>
    <div class="codenote"><small><span>Found under the recipe card</span></small><div class="keyline"><span class="klab">Key:</span><span class="gob" id="gob"><svg class="arc" aria-hidden="true"></svg><span class="r"><b id="kG">G</b>O</span> <span class="bl"><b id="kB">B</b>ILLS!</span></span></div>
     <div class="words">${CODE.map((w,wi)=>`<div class="word">${[...w].map((c,ci)=>`<label class="lt"><b>${c}</b>${has(k)?`<input value="${ABC[(ABC.indexOf(c)+21)%26]}" disabled aria-label="${c}">`:`<input inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-c="${c}" aria-label="Coded ${c}, word ${wi+1}">`}</label>`).join('')}</div>`).join('')}</div></div>
-   <p class="wtip">Turn the inside wheel. Each <span style="color:var(--bred)">red coded letter</span> is the <span style="color:var(--bblue)">blue real letter</span> just outside it.</p>
    <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:4px">Check</button>`}</section>`;
   bindTop(k);if(has(k))return;
   /* draw the wheel once; turning only changes the inner ring's rotation, so typed letters stay put */

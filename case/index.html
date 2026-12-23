@@ -311,7 +311,7 @@ const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn w
 const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
 
 /* the crime scene: an AI-made picture of our own dining room the night of Thanksgiving */
-const SCENE=`<img class="scene" src="img/scene.jpg?v=3" width="1200" height="675" alt="Our Thanksgiving table late at night: an empty white cake stand covered in gingerbread crumbs and broken chocolate railing, the glowing candy lantern lying on its side, and a folded note card">`;
+const SCENE=`<img class="scene" src="img/scene.jpg?v=4" width="1200" height="675" alt="Our Thanksgiving table late at night: an empty white cake stand covered in gingerbread crumbs and broken chocolate railing, the glowing candy lantern lying on its side, and a folded note card">`;
 
 /* ---------- views ---------- */
 function intro(){
@@ -372,7 +372,7 @@ function pOpen(){
 function pA1(){
   const k='a1';
   app.innerHTML=`<section class="card">${cardTop(k)}
-   <div class="note"><span class="ln"><span class="h">Boxes and tape</span> <span class="h">on a Labor Day drive,</span></span><span class="ln"><span class="h">a brand-new city,</span> <span class="h">a nine-to-five.</span></span><span class="ln"><span class="h">I carried a box</span> <span class="h">through the front door</span> <span class="h">that day.</span></span><span class="sig">– The Keeper</span></div>
+   <div class="note"><span class="ln"><span class="h">Boxes and tape</span> <span class="h">on a Labor Day drive,</span></span><span class="ln"><span class="h">a brand-new city,</span> <span class="h">a nine-to-five.</span></span><span class="ln"><span class="h">I hauled the couch</span> <span class="h">and held the door,</span></span><span class="ln"><span class="h">then swept up crumbs</span> <span class="h">from the empty floor.</span></span><span class="sig">– The Keeper</span></div>
    ${has(k)?resultHTML('Kayla wasn’t at the move. <b>Kayla is cleared.</b>'):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Which city?</div>${chipsHTML(CITIES,'p','city')}
@@ -409,7 +409,7 @@ function pA2(){
 function pA3(){
   const k='a3';
   app.innerHTML=`<section class="card">${cardTop(k)}
-   <div class="note"><span class="ln"><span class="h">While snow still fell</span> <span class="h">on Hamilton’s hill,</span></span><span class="ln"><span class="h">I watched the Badlands,</span> <span class="h">wide and still,</span></span><span class="ln"><span class="h">on a spring break,</span> <span class="h">a week out west.</span></span><span class="ln"><span class="h">I was there.</span> <span class="h">You know the rest.</span></span><span class="sig">– The Keeper</span></div>
+   <div class="note"><span class="ln"><span class="h">While snow still fell</span> <span class="h">on Hamilton’s hill,</span></span><span class="ln"><span class="h">I watched the Badlands,</span> <span class="h">wide and still,</span></span><span class="ln"><span class="h">a spring break,</span> <span class="h">a week out west.</span></span><span class="ln"><span class="h">I was there.</span> <span class="h">You know the rest.</span></span><span class="sig">– The Keeper</span></div>
    ${has(k)?resultHTML('<b>Rob and Katja are cleared.</b> '+(has('b3')?'That leaves Mina, but Katja ruled out her girls. Who else?':'That leaves Mina.')):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Where?</div>${chipsHTML(PLACES,'p','place')}

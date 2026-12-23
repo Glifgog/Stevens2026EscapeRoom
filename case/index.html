@@ -131,6 +131,9 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .facts li span{color:var(--soft);font-size:13px;font-family:Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;display:block}
 .stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font-family:Oswald,sans-serif;letter-spacing:.12em;font-size:26px;padding:2px 14px;transform:rotate(-6deg);border-radius:6px;margin:6px 0 10px}
 .big{animation:pop .6s ease-out}@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.scene{display:block;width:100%;height:auto;border-radius:10px;border:6px solid #fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.4);margin:6px 0 16px}
+.reveal{width:150px;margin:6px auto 14px;transform:rotate(-3deg)}
+.reveal .face{height:auto;aspect-ratio:1}
 </style>
 </head>
 <body>
@@ -233,7 +236,7 @@ const EVID=()=>[
 
 /* notebook: a few short lines, each opens to more; cleared lines are struck through, not deleted */
 const NOTES=()=>[
-  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. The next morning it was gone, except for the candy lamp from the top.'],
+  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. By the end of the night it was gone, except for the candy lamp from the top.'],
   ['The Keeper was at every moment in the log.','Each log page describes a moment from our 2026. Match it to the letter, then check who was there. Anyone missing from a moment can’t be the Keeper.'],
   has('open')&&['Everyone was home for Thanksgiving.','Log page 1 points to November. All four of us were there, so nobody is ruled out by it.'],
   has('a1')&&['The Keeper was at the Dayton move in September. Kayla is cleared.','Log page 2 points to Labor Day week, moving Mina to Dayton. Rob, Katja and Mina were there. Kayla wasn’t.'],
@@ -267,22 +270,14 @@ const resultHTML=txt=>`<div class="result big"><b>Solved.</b> ${txt}</div><div c
 const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
 const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
 
-/* the empty cake stand */
-const SCENE=`<svg viewBox="0 0 320 170" role="img" aria-label="An empty cake stand with crumbs, a candy lamp and a folded note" style="width:100%;display:block;margin:4px 0 12px">
- <rect x="0" y="0" width="320" height="170" rx="12" style="fill:light-dark(#f3ece0,#233238)"/>
- <path d="M160 20 l14 6 l8 96 h-44 l8-96z" fill="none" style="stroke:var(--soft)" stroke-width="2" stroke-dasharray="5 5"/>
- <text x="186" y="40" text-anchor="start" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--soft)">MISSING</text>
- <ellipse cx="160" cy="126" rx="92" ry="10" fill="#d9d2c4" stroke="#9b917f"/><rect x="152" y="128" width="16" height="22" fill="#cfc6b6"/><ellipse cx="160" cy="152" rx="34" ry="6" fill="#d9d2c4" stroke="#9b917f"/>
- <g fill="#a8682e">${[[96,118],[110,122],[198,121],[214,117],[226,124],[132,124],[180,125],[88,140],[240,142],[250,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${(x%3)+1.6}"/>`).join('')}</g>
- <g transform="translate(232 96)"><rect x="-9" y="6" width="18" height="16" rx="3" fill="#f2b632" stroke="#8a5c12"/><path d="M-11 6 l11-10 l11 10z" fill="#d9572a" stroke="#8a3a1c"/><circle cx="0" cy="14" r="4" fill="#fff6c8"/></g>
- <g transform="translate(58 104) rotate(-8)"><rect width="56" height="38" rx="3" fill="#fffdf4" stroke="#b9ad97"/><path d="M8 12h40M8 20h34M8 28h26" stroke="#8a8170" stroke-width="2"/></g>
-</svg>`;
+/* the crime scene: an AI-made picture of our own dining room the night of Thanksgiving */
+const SCENE=`<img class="scene" src="img/scene.jpg" width="1200" height="675" alt="Our Thanksgiving table late at night: an empty white cake stand covered in gingerbread crumbs and broken chocolate railing, the glowing candy lantern lying on its side, and a folded note card">`;
 
 /* ---------- views ---------- */
 function intro(){
   app.innerHTML=`<section class="card"><div class="tag">A new case from the Stevens family</div><h2>The Keeper of the Gingerbread Lighthouse</h2>${SCENE}
    <p>After our British baking class in September, we baked a gingerbread copy of the lighthouse on the front of our holiday letter. It was the centerpiece of Thanksgiving dinner.</p>
-   <p>The next morning it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
+   <p>By the end of the night it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
    <p class="muted">Keep our holiday letter handy. It is your case file.</p>
    <button class="btn wide" id="go">Open the case</button></section>`;
   $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();render();};
@@ -292,7 +287,7 @@ function board(){
   const o=out(),both=pathDone(PATH_A)&&pathDone(PATH_B);
   const dots=path=>`<div class="dots">${path.map(k=>`<i class="${has(k)?'on':''}"></i>`).join('')}<span>${path.filter(has).length} of 3</span></div>`;
   const pol=([k,n])=>`<div class="pol ${o[k]?'out':''}" aria-label="${n}${o[k]?', cleared: '+o[k]:''}"><span class="pin"></span><div class="face">${face(k)}</div>${n}${o[k]?`<span class="why">${esc(o[k])}</span>`:''}</div>`;
-  const mystery=has('accuse')?`<div class="pol"><span class="pin"></span><div class="face" style="background:#7a4b2a">T</div>Tiago<span class="why">The Keeper</span></div>`
+  const mystery=has('accuse')?`<div class="pol lit"><span class="pin"></span><div class="face"><img src="img/keeper.jpg" alt=""></div>Tiago<span class="why">The Keeper</span></div>`
     :`<div class="pol mystery ${both?'lit':''}" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div>`;
   const lead=(name,sub,path,verdict)=>{const nx=nextOf(path);return `<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(path)}
     ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Path complete.</b> ${verdict}</p>`}</div>`;};
@@ -506,6 +501,7 @@ function pAccuse(){
 /* the ending */
 function finale(){
   app.innerHTML=`<section class="card"><div class="tag">The Keeper unmasked</div><h2>It was Tiago.</h2>
+   <div class="pol reveal big"><span class="pin"></span><div class="face"><img src="img/keeper.jpg" alt="Tiago"></div>Tiago, the Keeper</div>
    <div class="stamp big">CASE CLOSED</div>
    <div class="bubble"><b>Tiago confesses</b>“Okay, okay. It was me. Katja’s cookies have been on my mind since September, and then she builds a whole lighthouse out of them? I took one bite of the railing at halftime… and then the Bills scored.”</div>
    <div class="note"><small>The Keeper’s log, last page</small>A lighthouse made of cookie?<br>I’m only human.<span class="sig">– The Keeper (Tiago)</span></div>

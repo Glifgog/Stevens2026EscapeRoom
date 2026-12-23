@@ -107,15 +107,24 @@ details.nb p{margin:8px 0 0 20px;color:var(--soft);font-size:16px}
 .pol.lit{box-shadow:0 0 0 3px var(--acc),0 3px 8px rgba(0,0,0,.35)}
 button.pol{border:0;cursor:pointer;font:inherit}
 .stmt{background:var(--bg);border-radius:14px;padding:14px;margin:8px 0 6px;font-size:17px;line-height:1.9}
-.phr{display:inline;border:0;background:color-mix(in srgb,var(--acc) 10%,transparent);border-bottom:2px dashed var(--acc);padding:2px 3px;border-radius:4px;cursor:pointer;font-size:17px;line-height:1.5;text-align:left}
+.phr{display:inline;background:color-mix(in srgb,var(--acc) 10%,transparent);border-bottom:2px dashed var(--acc);padding:2px 3px;border-radius:4px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.phr:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .phr[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 28%,transparent);border-bottom-style:solid;font-weight:500}
-.cipher{font-family:Oswald,monospace;letter-spacing:.18em;font-size:24px;text-align:center;margin:8px 0 14px}
-.wheel{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
-.wheel span{display:grid;border:1px solid var(--line);border-radius:6px;text-align:center;font-family:Oswald,sans-serif;font-size:15px;line-height:1.3;padding:2px 0}
-.wheel span b{font-weight:500;color:var(--ink)}
-.wheel span i{font-style:normal;color:var(--acc);border-top:1px solid var(--line)}
-.wctl{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.wctl .btn{min-height:44px;padding:0 16px}
+.codenote{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 6px 12px;padding:8px 10px 10px;margin:4px 0 8px;box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
+.codenote small{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.keyline{font-family:Caveat,"Bradley Hand",cursive;font-size:22px;line-height:1.1;color:var(--acc);text-align:center;margin:2px 0 0}
+body.typing .tabs{display:none}
+.words{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin-top:6px}
+.word{display:flex;gap:3px}
+.lt{display:grid;gap:2px;width:28px;text-align:center}
+.lt b{font-family:Oswald,sans-serif;font-weight:500;font-size:18px;color:var(--acc)}
+.lt input{width:28px;height:34px;padding:0;text-align:center;border-radius:6px;border:1.5px solid var(--line);background:var(--card);font:500 18px Oswald,sans-serif;color:var(--ink);text-transform:uppercase}
+.lt input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.dial{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px}
+.dial svg{width:100%;max-width:236px;display:block;margin:0 auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.dial svg:active{cursor:grabbing}
+.dial .icon{width:44px;height:44px;font-size:18px}
+.wtip{font-size:14px;color:var(--soft);text-align:center;margin:2px 0 0}
 input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);text-transform:uppercase;letter-spacing:.06em;font:inherit;color:inherit}
 .phone{max-width:300px;margin:10px auto 0;border:1.5px solid var(--line);border-radius:28px;padding:16px;background:var(--bg)}
 .disp{font-family:Oswald,monospace;font-size:28px;letter-spacing:.08em;text-align:center;min-height:44px}
@@ -202,7 +211,7 @@ const STEPS={
   b1:{tag:'Path B · The Crumb Trail · 1 of 3',title:'Who baked what',
     hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']},
   b2:{tag:'Path B · The Crumb Trail · 2 of 3',title:'The coded note',
-    hints:['The key is the last line of the letter. What letter does it start with?','Turn the wheel until the plain A sits over a coded G. Then swap each coded letter for the plain letter above it.','The note says ATE IT AT HALFTIME.']},
+    hints:['“G → A” means: turn the inside wheel until the coded G sits right under the real A at the top.','Now tap a box: its coded letter lights up on the inside ring. Type the real letter just outside it. The first word is ATE.','The note says ATE IT AT HALFTIME.']},
   b3:{tag:'Path B · The Crumb Trail · 3 of 3',title:'Katja’s kitchen',
     hints:['The number is hiding in the baking instructions.','Put the digits in the order they appear: the temperature, then the two times.','Dial 350-1210.']},
   accuse:{tag:'The accusation',title:'Who is the Keeper?',
@@ -263,10 +272,10 @@ function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b
   if(inp!=null&&$('#ans'))$('#ans').value=inp;};}
 function say(msg,good){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(good?'good':'bad');if(!good){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}}
 const chipsHTML=(items,cls,name)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
-function bindChips(){$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
+function bindChips(){$$('.phr').forEach(c=>c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
 const picked=g=>$$(`[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
 function solved(k){S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
-const resultHTML=txt=>`<div class="result big"><b>Solved.</b> ${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">Back to the case board</button></div>`;
+const resultHTML=txt=>`<div class="result big"><b>Solved.</b> ${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">To the case board</button></div>`;
 const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
 const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
 
@@ -356,9 +365,9 @@ function pA1(){
 function pA2(){
   const k='a2',ph=['In June I was at Emerald Isle,','in August I backpacked in Oregon,','and I even took the overnight train to Chicago!'];
   app.innerHTML=`<section class="card">${cardTop(k)}
-   <div class="bubble"><b>Rob says</b>“I can’t be the Keeper. ${has(k)?ph.join(' '):ph.map((t,i)=>`<button class="phr" data-g="phrase" data-v="${i}" aria-pressed="false">${esc(t)}</button>`).join(' ')}”</div>
+   <div class="bubble"><b>Rob says</b>“I can’t be the Keeper. ${has(k)?ph.join(' '):ph.map((t,i)=>`<span class="phr" role="button" tabindex="0" data-g="phrase" data-v="${i}" aria-pressed="false">${esc(t)}</span>`).join(' ')}”</div>
    ${has(k)?resultHTML('August: the overnight train to Chicago was <b>Kayla’s</b> trip, not Rob’s. Nobody is cleared, but Rob now looks shifty. New evidence: “Rob fibbed about August.”'):`
-   <p class="muted">One of these isn’t true. Tap the false part.</p>
+   <p class="muted">Rob is fibbing about something. Tap the part that isn’t true.</p>
    <div class="label">Which month of the letter proves it?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}${checkBtn}`}</section>`;
   bindTop(k);bindChips();if(has(k))return;
   $('#chk').onclick=()=>{const f=picked('phrase')[0],m=picked('month')[0];
@@ -429,23 +438,63 @@ function pB1(){
     say(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
 }
 
-/* B2: the coded note and a turning letter wheel */
+/* B2: the coded note and a round decoder wheel.
+   Outer ring: plain letters, fixed, A at the top. Inner ring: coded letters, turned by dragging or the arrows.
+   The answer is typed one letter per box right under each coded letter, so note, wheel and answer share one screen. */
+const CODE=['GZK','OZ','GZ','NGRLZOSK'],ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 function pB2(){
-  const k='b2',off=S.wheel||0,A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const k='b2';
   app.innerHTML=`<section class="card">${cardTop(k)}
-   <div class="note"><small>Tucked under the recipe card</small><div class="cipher">GZK OZ GZ<br>NGRLZOSK</div><span class="sig">Key: GO BILLS!</span></div>
    ${has(k)?resultHTML('ATE IT AT HALFTIME. The lighthouse wasn’t stolen and hidden. It was <b>eaten</b>, during the Bills game on Thanksgiving. New evidence: “Eaten at halftime.”'):`
-   <div class="label">Letter wheel: top row plain, bottom row coded</div>
-   <div class="wheel" aria-label="Plain A is above coded ${A[off]}">${[...A].map((p,i)=>`<span><b>${p}</b><i>${A[(i+off)%26]}</i></span>`).join('')}</div>
-   <div class="wctl"><button class="btn ghost" id="wl" aria-label="Turn the wheel left">◀</button><span class="muted">A = ${A[off]}</span><button class="btn ghost" id="wr" aria-label="Turn the wheel right">▶</button></div>
-   <div class="label">What does the note say?</div><input type="text" id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Decoded message">${checkBtn}`}</section>`;
+   <div class="dial"><button class="icon" id="wl" aria-label="Turn the inner wheel left">◀</button><div id="wheelbox"></div><button class="icon" id="wr" aria-label="Turn the inner wheel right">▶</button></div>
+   <div class="codenote"><small><span>Found under the recipe card</span></small><div class="keyline">Key: GO BILLS! &nbsp;&nbsp;G → A</div>
+    <div class="words">${CODE.map((w,wi)=>`<div class="word">${[...w].map((c,ci)=>`<label class="lt"><b>${c}</b>${has(k)?`<input value="${ABC[(ABC.indexOf(c)+20)%26]}" disabled aria-label="${c}">`:`<input inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-c="${c}" aria-label="Coded ${c}, word ${wi+1}">`}</label>`).join('')}</div>`).join('')}</div></div>
+   <p class="wtip">Turn the inside wheel. Each coded letter (inside) is the real letter just outside it.</p>
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:4px">Check</button>`}</section>`;
   bindTop(k);if(has(k))return;
-  const turn=d=>{const keep=$('#ans').value;S.wheel=(off+d+26)%26;save();SFX.tap();render();$('#ans').value=keep;};
+  /* draw the wheel once; turning only changes the inner ring's rotation, so typed letters stay put */
+  const R=150,step=360/26,pos=(r,a)=>[R+r*Math.sin(a*Math.PI/180),R-r*Math.cos(a*Math.PI/180)];
+  const ring=(r,cls,col)=>[...ABC].map((c,i)=>{const[x,y]=pos(r,i*step);return `<text class="${cls}" data-l="${c}" x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Oswald,sans-serif" font-size="17" font-weight="500" style="fill:${col}">${c}</text>`;}).join('');
+  $('#wheelbox').innerHTML=`<svg viewBox="0 0 300 300" role="slider" tabindex="0" aria-label="Decoder wheel" aria-valuemin="0" aria-valuemax="25">
+    <circle cx="150" cy="150" r="146" style="fill:var(--paper);stroke:var(--line)" stroke-width="2"/>
+    <circle cx="150" cy="150" r="106" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>
+    <circle cx="150" cy="150" r="66" style="fill:var(--paper);stroke:var(--line)" stroke-width="1.5"/>
+    <path d="M150 4 l-9 -0 l9 14 l9 -14z" style="fill:var(--acc)"/>
+    <g id="hl"></g>${ring(126,'po','var(--ink)')}
+    <g id="inner">${[...ABC].map((c,i)=>{const[x1,y1]=pos(106,i*step+step/2),[x2,y2]=pos(66,i*step+step/2);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:var(--line)"/>`;}).join('')}${ring(86,'pi','var(--acc)')}</g>
+    <text x="150" y="146" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--soft)">REAL OUTSIDE</text>
+    <text x="150" y="164" text-anchor="middle" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--acc)">CODED INSIDE</text></svg>`;
+  const svg=$('#wheelbox svg'),inner=$('#inner');let ang=-(S.wheel||0)*step,focusC=null;
+  const off=()=>((Math.round(-ang/step)%26)+26)%26;
+  /* letters stay upright while the ring turns */
+  const draw=()=>{inner.setAttribute('transform',`rotate(${ang} 150 150)`);$$('.pi').forEach(t=>t.setAttribute('transform',`rotate(${-ang} ${t.getAttribute('x')} ${(+t.getAttribute('y')-6)})`));
+    svg.setAttribute('aria-valuenow',off());svg.setAttribute('aria-valuetext',`Real A is over coded ${ABC[off()]}`);mark();};
+  /* highlight the coded letter of the box being typed in, and the real letter outside it */
+  const mark=()=>{const g=$('#hl');if(!focusC){g.innerHTML='';return;}const ci=ABC.indexOf(focusC),pi=((ci-off())%26+26)%26,a=pi*step;
+    const[x,y]=pos(106,a);g.innerHTML=`<circle cx="${pos(126,a)[0].toFixed(1)}" cy="${pos(126,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--acc) 22%,transparent)"/><circle cx="${pos(86,a)[0].toFixed(1)}" cy="${pos(86,a)[1].toFixed(1)}" r="14" style="fill:color-mix(in srgb,var(--acc) 22%,transparent)"/>`;};
+  const settle=()=>{ang=-off()*step;S.wheel=off();save();draw();};
+  const turn=d=>{ang-=d*step;SFX.tap();settle();};
   $('#wl').onclick=()=>turn(-1);$('#wr').onclick=()=>turn(1);
-  const chk=()=>{const v=$('#ans').value;if(!v.trim())return say('Type the decoded message.');
+  svg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){turn(-1);e.preventDefault();}if(e.key==='ArrowRight'||e.key==='ArrowUp'){turn(1);e.preventDefault();}});
+  let last=null,lastStep=null;const at=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;};
+  svg.addEventListener('pointerdown',e=>{last=at(e);lastStep=off();svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{if(last==null)return;const a=at(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;ang+=d;last=a;draw();if(off()!==lastStep){lastStep=off();SFX.tap();}});
+  const up=()=>{if(last==null)return;last=null;settle();};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  draw();
+  /* letter boxes: typing moves to the next box, backspace to the previous */
+  const boxes=$$('.lt input');
+  boxes.forEach((b,i)=>{
+    b.onfocus=()=>{focusC=b.dataset.c;mark();b.select();
+      /* on a phone the keyboard covers the lower half: keep the wheel and the boxes in view together */
+      if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('.dial')&&$('.dial').scrollIntoView({block:'start',behavior:'smooth'}),350);};
+    b.oninput=()=>{b.value=b.value.replace(/[^a-z]/gi,'').slice(-1).toUpperCase();S.b2txt=boxes.map(x=>x.value||' ').join('');save();if(b.value&&boxes[i+1])boxes[i+1].focus();};
+    b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1]){boxes[i-1].focus();boxes[i-1].value='';e.preventDefault();}if(e.key==='Enter')chk();};});
+  if(S.b2txt)boxes.forEach((b,i)=>b.value=(S.b2txt[i]||'').trim());
+  const chk=()=>{const v=boxes.map(x=>x.value).join('');
+    if(v.length<boxes.length)return say('Fill in every box first.');
     if(h('B2'+v)===ANS2.b2)return solved(k);
-    say('That isn’t it. Use the key to set the wheel, then swap each letter.');};
-  $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk();};
+    say(off()===6?'Some letters are off. Read each coded letter’s outside neighbor again.':'Not yet. Set the wheel with the key first: G → A.');};
+  $('#chk').onclick=chk;
 }
 
 /* B3: call Katja's kitchen */
@@ -525,6 +574,8 @@ function render(){
   const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
 }
 $$('.tabbtn').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.addEventListener('focusin',e=>{if(e.target.matches('input'))document.body.classList.add('typing');});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input'))document.body.classList.remove('typing');},50));
 $('#reset').onclick=()=>{if(confirm('Start the case over? Your progress in this case will be cleared.')){S=fresh();save();render();window.scrollTo(0,0);}};
 sndIcon();render();
 

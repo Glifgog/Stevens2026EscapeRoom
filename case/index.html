@@ -356,7 +356,7 @@ function notebook(){
 function pOpen(){
   const k='open';
   app.innerHTML=`<section class="card">${cardTop(k)}${SCENE}
-   <div class="note"><span class="ln"><span class="h">The leaves were raked,</span> <span class="h">the sky stayed blue,</span></span><span class="ln"><span class="h">the table full,</span> <span class="h">the Bills came through.</span></span><span class="ln"><span class="h">I was there</span> <span class="h">when the feast was done.</span></span><span class="ln"><span class="h">Count who was home.</span> <span class="h">I’m one of them.</span></span><span class="sig">– The Keeper</span></div>
+   <div class="note"><span class="ln"><span class="h">The leaves were raked,</span> <span class="h">the sky stayed blue,</span></span><span class="ln"><span class="h">the table full,</span> <span class="h">the Bills came through.</span></span><span class="ln"><span class="h">Plates were cleared</span> <span class="h">and the game was won;</span></span><span class="ln"><span class="h">count the faces at home.</span> <span class="h">I was one.</span></span><span class="sig">– The Keeper</span></div>
    ${has(k)?resultHTML('Everyone was home, so nobody is cleared yet. Two leads are now open.'):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;

@@ -156,12 +156,17 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 .gob b{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .gob .arc{position:absolute;left:0;top:0;width:100%;height:30px;overflow:visible}
 .lt input{color:var(--bblue)}
+.new[hidden]{display:none}
+.hd-r{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.hd-r .icon{flex-shrink:0}
+.letterbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.letterbtn svg{width:18px;height:18px}
 </style>
 </head>
 <body>
 <div class="snow" aria-hidden="true"></div>
 <div class="wrap">
-  <header><b>The Keeper of the Gingerbread Lighthouse</b><button class="icon" id="snd"></button></header>
+  <header><b>The Keeper of the Gingerbread Lighthouse</b><span class="hd-r"><a class="letterbtn" href="Stevens-holiday-letter-2026.pdf?v=1" target="_blank" rel="noopener" aria-label="Open our holiday letter (PDF, opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>Letter</a><button class="icon" id="snd"></button></span></header>
   <main id="app" aria-live="polite"></main>
   <div class="foot"><button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start the case over</button><span class="muted" style="font-size:13px">Prototype</span></div>
 </div>
@@ -302,7 +307,7 @@ function intro(){
     <p>After our British baking class in September, we baked a gingerbread copy of the lighthouse on the front of our holiday letter. It was the centerpiece of Thanksgiving dinner.</p></div>
    ${SCENE}
    <p>By the end of the night it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
-   <p class="muted">Keep our holiday letter handy. It is your case file.</p>
+   <p class="muted">Keep our holiday letter handy. It is your case file. Lost your copy? <a href="Stevens-holiday-letter-2026.pdf?v=1" target="_blank" rel="noopener">Open the letter here</a>, or tap “Letter” at the top any time.</p>
    <button class="btn wide" id="go">Open the case</button></section>`;
   $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();render();};
 }

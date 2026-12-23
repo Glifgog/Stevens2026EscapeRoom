@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper of the Gingerbread Lighthouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@300;500&family=Oswald:wght@400;500&family=Jost:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Detective game built on the same holiday letter. Separate page, separate saved progress:
+   it never reads or writes the escape room's saved game. Same palette and type as the escape room. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f1,#10181c);--card:light-dark(#fff,#18242a);--ink:light-dark(#1d2a26,#eef0ea);--soft:light-dark(#5d6a64,#a9b5ae);--line:light-dark(#e3ded5,#465860);--acc:#d9572a;--pine:light-dark(#1f4d3a,#7fc4a0);--ok:light-dark(#1f7a4d,#6fd39c);--paper:light-dark(#fbf6ea,#2d3e3d);--cork:light-dark(#c9a173,#5a4632);--red:#c62f2f}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;font-weight:300;line-height:1.1;text-wrap:balance;margin:0}
+.tag{font-family:Oswald,Impact,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--acc)}
+button{font:inherit;font-size:16px;color:inherit;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.snow{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(circle,light-dark(#e4d8c3,#2a3a42) 1.6px,transparent 2px),radial-gradient(circle,light-dark(#ece3d3,#22313a) 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:0 0,25px 31px}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 104px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35);position:relative;margin-bottom:16px}
+.card h2{font-size:clamp(28px,8vw,36px);margin:4px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--pine);color:var(--card);font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.wide{width:100%}
+.btn:focus-visible,.chip:focus-visible,.cell:focus-visible,.tabbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.muted{color:var(--soft);font-size:16px}
+.fb{min-height:24px;margin-top:10px;font-weight:500}.fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* top of a puzzle card: back link + hint pill, as in the escape room */
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.back{border:0;background:none;color:var(--soft);font-size:15px;padding:8px 0;cursor:pointer}
+.hintpill{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--acc);background:var(--paper);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.hintpill svg{width:18px;height:18px;color:var(--acc)}
+.hints{margin:2px 0 14px;display:grid;gap:8px}
+.hints p{margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:16px}
+.hints p b{color:var(--acc);font-weight:500}
+/* the Keeper's log pages and other paper evidence */
+.note{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 6px 12px;padding:14px 16px;margin:8px 0 16px;font-family:Caveat,"Bradley Hand",cursive;font-size:23px;line-height:1.3;box-shadow:0 4px 12px -6px rgba(0,0,0,.35);transform:rotate(-.6deg)}
+.note .sig{display:block;text-align:right;margin-top:6px}
+.note small{display:block;font-family:Oswald,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.label{font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:14px 0 8px}
+.chips{display:grid;gap:8px}
+.chips.m{grid-template-columns:repeat(4,1fr)}
+.chips.p{grid-template-columns:repeat(2,1fr)}
+.chip{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;padding:4px 6px;font-size:15px;line-height:1.2}
+.chip[aria-pressed=true]{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 16%,var(--card));font-weight:500}
+.chip[aria-pressed=true]::before{content:"✓ ";color:var(--pine)}
+/* case board */
+.cork{background:var(--cork);border-radius:14px;padding:14px 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.25);margin:10px 0 4px}
+.pol{width:72px;background:#fffdf7;color:#1d2a26;border-radius:3px;padding:6px 6px 4px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;font-size:13px;font-weight:500}
+.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(2deg)}
+.pol .face{height:56px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:"Zilla Slab",serif;font-size:32px;color:#fff;margin-bottom:3px}
+.pol .pin{position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--red);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.pol.out .face{filter:grayscale(1) opacity(.55)}
+.pol.out::after{content:"";position:absolute;inset:8px 6px 22px;background:linear-gradient(45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--red) 46%,var(--red) 54%,transparent 54%)}
+.pol.mystery .face{background:#2b2f33}
+.lead{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;display:grid;gap:8px;background:var(--bg)}
+.lead h3{font-size:22px}
+.dots{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--pine);display:inline-block}
+.dots i.on{background:var(--pine)}
+.soon{font-size:15px;color:var(--soft)}
+/* notebook and evidence */
+details.nb{border-top:1px solid var(--line);padding:10px 0}
+details.nb:first-of-type{border-top:0}
+details.nb summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:flex-start}
+details.nb summary::-webkit-details-marker{display:none}
+details.nb summary::before{content:"›";color:var(--acc);font-weight:600;transition:transform .2s;display:inline-block}
+details.nb[open] summary::before{transform:rotate(90deg)}
+details.nb p{margin:8px 0 0 20px;color:var(--soft);font-size:16px}
+.struck{text-decoration:line-through;color:var(--soft)}
+.ev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.ev .src{font-size:13px;color:var(--soft)}
+.new{display:inline-block;font-size:11px;font-family:Oswald,sans-serif;letter-spacing:.06em;background:var(--acc);color:#fff;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+/* bottom tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs .in{display:flex;width:100%;max-width:560px}
+.tabbtn{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:13px;color:var(--soft);cursor:pointer;position:relative}
+.tabbtn svg{width:24px;height:24px}
+.tabbtn[aria-current=page]{color:var(--pine);font-weight:500}
+.tabbtn .new{position:absolute;top:0;left:calc(50% + 8px);margin:0}
+/* logic grid */
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer;line-height:1.15}
+.seg button[aria-pressed=true]{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 16%,var(--card));font-weight:500}
+.grid{display:grid;grid-template-columns:72px repeat(4,1fr);gap:4px;align-items:stretch}
+.grid .hd{font-size:12px;line-height:1.15;text-align:center;align-self:end;padding-bottom:2px;color:var(--soft);hyphens:manual}
+.grid .rh{font-size:14px;display:flex;align-items:center;font-weight:500}
+.cell{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;font-weight:600;cursor:pointer;padding:0}
+.cell.x{color:var(--soft)}
+.cell.y{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.clues{margin:6px 0 4px;padding-left:22px}
+.clues li{margin:4px 0}
+.result{border-radius:12px;padding:14px;background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1.5px solid var(--ok);margin-top:12px}
+.proto{border:1.5px dashed var(--acc);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.icon{border:1.5px solid var(--line);background:transparent;border-radius:999px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.icon svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header><b>The Keeper of the Gingerbread Lighthouse</b><button class="icon" id="snd"></button></header>
+  <main id="app" aria-live="polite"></main>
+  <div class="foot"><button class="btn ghost" id="reset" style="min-height:36px;padding:0 14px;font-size:14px">Start the case over</button><span class="muted" style="font-size:13px">Prototype</span></div>
+</div>
+<nav class="tabs" id="tabs" hidden><div class="in">
+  <button class="tabbtn" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4v4H7zM14 8h4M14 12h4M8 17l8-6"/></svg>Case board</button>
+  <button class="tabbtn" data-v="notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h4"/></svg>Notebook</button>
+  <button class="tabbtn" data-v="evidence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>Evidence<span class="new" id="evnew" hidden>New</span></button>
+</div></nav>
+<script>
+"use strict";
+const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* answers are stored only as hashes, as in the escape room */
+const ANS={openMonth:'evvg54wy4t',open:'1k6ik44dwiy',a1Month:'16627vxww5q',a1City:'24z91n8ert9',a1:'2drzmj9y7xu',b1:'1innmt7em8l',b1per:['emsanmrfd8','s0ifz8eqe4','irdeswdys8','bypj2sfivf']};
+
+/* ---------- saved progress: its own key, never the escape room's ---------- */
+const KEY='stevens2026-case';
+const fresh=()=>({started:false,view:'board',done:{},hints:{},seen:{},grid:{},gtab:0});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{});}catch(e){S=fresh();}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ---------- sound ---------- */
+let AC=null,MUTED=false;try{MUTED=localStorage.getItem('case-muted')==='1';}catch(e){}
+const actx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;};
+document.addEventListener('pointerdown',()=>actx(),{once:true});
+const bell=(f,t,dur,vol)=>{const a=actx();if(!a||MUTED)return;const t0=a.currentTime+t;[[1,1],[2.76,.35],[5.4,.12]].forEach(([m,v])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(a.destination);o.start(t0);o.stop(t0+dur+.05);});};
+const SFX={tap(){bell(1800,0,.05,.05);},chime(){[784,988,1319].forEach((f,i)=>bell(f,i*.11,.7,.13));}};
+const sndIcon=()=>{$('#snd').innerHTML=MUTED?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>';$('#snd').setAttribute('aria-label',MUTED?'Sound is off. Turn sound on':'Sound is on. Turn sound off');};
+$('#snd').onclick=()=>{MUTED=!MUTED;try{localStorage.setItem('case-muted',MUTED?'1':'0');}catch(e){}sndIcon();};
+
+/* ---------- the case ---------- */
+const PEOPLE=[['ROB','Rob','#2f6e8f'],['KATJA','Katja','#9a4f7e'],['KAYLA','Kayla','#c0742a'],['MINA','Mina','#4f7a3a']];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CITIES=[['NEWORLEANS','New Orleans'],['NIAGARA','Niagara Falls'],['LANCASTER','Lancaster'],['ALEXANDRIA','Alexandria'],['THOUSAND','Thousand Islands'],['EMERALD','Emerald Isle'],['CHICAGO','Chicago'],['DAYTON','Dayton']];
+const STEPS={
+  open:{tag:'Thanksgiving night',title:'The crime scene',
+    hints:['Which month had a big meal and a football win?','Read the November paragraph closely. Who was home?','November. Everyone was home for Thanksgiving, so mark all four.']},
+  a1:{tag:'Path A · The Keeper’s Log · 1 of 3',title:'Log page 2',
+    hints:['Which month mentions a holiday weekend and a new job?','Read September: who moved where? In the letter, “we” means Rob and Katja.','September, Dayton. Rob, Katja and Mina were there. Kayla wasn’t.']},
+  b1:{tag:'Path B · The Crumb Trail · 1 of 3',title:'Who baked what',
+    hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']}
+};
+const out=()=>{const o=[];if(S.done.a1)o.push('KAYLA');return o;};
+
+/* evidence the player has collected, newest first */
+const EVID=()=>[
+  S.done.b1&&{id:'cookie',t:'Evidence card: “The thief only wanted cookie.”',d:'Everything made of cookie is gone. Only Kayla’s hard-candy lamp was left behind.',src:'From: Who baked what'},
+  S.done.open&&{id:'recipe',t:'A recipe card from King Arthur Baking',d:'Lists the lighthouse’s four parts, with notes on who baked each one.',src:'Found under the cake stand'},
+  S.done.open&&{id:'log2',t:'The Keeper’s log, page 2',d:'Boxes and tape on a Labor Day drive…',src:'Arrived after the crime scene'},
+  S.started&&{id:'log1',t:'The Keeper’s log, page 1',d:'The leaves were raked, the sky stayed blue…',src:'Left on the cake stand'},
+].filter(Boolean);
+
+/* notebook: a few short lines, each opens to more */
+const NOTES=()=>[
+  ['The gingerbread lighthouse vanished on Thanksgiving night.','After our British baking class at King Arthur in September, we baked a copy of the lighthouse on the front of our holiday letter. It was the Thanksgiving centerpiece. The next morning it was gone, except for the candy lamp from the top.',false],
+  ['A note was signed “The Keeper.” The Keeper was at every moment in the log.','Each log page describes a moment from our 2026. Match it to the letter, then check who was there. Anyone missing from a moment can’t be the Keeper.',false],
+  S.done.open&&['Everyone was home for Thanksgiving.','Log page 1 points to November. All four of us were there, so nobody is ruled out yet.',false],
+  S.done.a1&&['The Keeper was at the move to Dayton in September. Kayla is cleared.','Log page 2 points to Labor Day week, moving Mina to Dayton. Rob, Katja and Mina were there. Kayla wasn’t mentioned.',false],
+  S.done.b1&&['Only the candy lamp was left. The thief wanted cookie.','The logic grid shows Kayla made the hard-candy lamp, the one part nobody touched. Every cookie part is gone.',false],
+].filter(Boolean);
+
+/* ---------- small pieces ---------- */
+const bulb='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>';
+const hintLabel=k=>{const n=S.hints[k]||0;return n>=3?'':n===2?'Show the solution':n===1?'Another hint?':'Need a hint?';};
+const hintsHTML=k=>{const n=S.hints[k]||0;return n?`<div class="hints">${STEPS[k].hints.slice(0,n).map((x,i)=>`<p><b>${i===2?'Solution':'Hint '+(i+1)}:</b> ${esc(x)}</p>`).join('')}</div>`:'';};
+function cardTop(k){return `<div class="cardtop"><button class="back" id="back">← Case board</button>${S.done[k]?'':`<button class="hintpill" id="hint"${hintLabel(k)?'':' hidden'}>${bulb}<span>${hintLabel(k)}</span></button>`}</div>
+  <div class="tag">${esc(STEPS[k].tag)}</div><h2>${esc(STEPS[k].title)}</h2>${hintsHTML(k)}`;}
+function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{const keep=$$('.chip[aria-pressed=true]').map(c=>c.dataset.g+'|'+c.dataset.v);S.hints[k]=(S.hints[k]||0)+1;save();render();keep.forEach(x=>{const[g,v]=x.split('|');const c=$(`.chip[data-g="${g}"][data-v="${v}"]`);if(c)c.setAttribute('aria-pressed','true');});};}
+function say(msg,good){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(good?'good':'bad');if(!good){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}}
+const chipsHTML=(items,cls,name,multi)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
+function bindChips(){$$('.chip').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`.chip[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
+const picked=g=>$$(`.chip[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
+function solved(k,html){S.done[k]=true;save();SFX.chime();render();}
+const resultHTML=(txt)=>`<div class="result"><b>Solved.</b> ${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">Back to the case board</button></div>`;
+
+/* the empty cake stand */
+const SCENE=`<svg viewBox="0 0 320 170" role="img" aria-label="An empty cake stand with crumbs, a candy lamp and a folded note" style="width:100%;display:block;margin:4px 0 12px">
+ <rect x="0" y="0" width="320" height="170" rx="12" style="fill:light-dark(#f3ece0,#233238)"/>
+ <path d="M160 20 l14 6 l8 96 h-44 l8-96z" fill="none" style="stroke:var(--soft)" stroke-width="2" stroke-dasharray="5 5"/>
+ <text x="186" y="40" text-anchor="start" font-family="Oswald,sans-serif" font-size="13" letter-spacing="1" style="fill:var(--soft)">MISSING</text>
+ <ellipse cx="160" cy="126" rx="92" ry="10" fill="#d9d2c4" stroke="#9b917f"/><rect x="152" y="128" width="16" height="22" fill="#cfc6b6"/><ellipse cx="160" cy="152" rx="34" ry="6" fill="#d9d2c4" stroke="#9b917f"/>
+ <g fill="#a8682e">${[[96,118],[110,122],[198,121],[214,117],[226,124],[132,124],[180,125],[88,140],[240,142],[250,138]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${(x%3)+1.6}"/>`).join('')}</g>
+ <g transform="translate(232 96)"><rect x="-9" y="6" width="18" height="16" rx="3" fill="#f2b632" stroke="#8a5c12"/><path d="M-11 6 l11-10 l11 10z" fill="#d9572a" stroke="#8a3a1c"/><circle cx="0" cy="14" r="4" fill="#fff6c8"/></g>
+ <g transform="translate(58 104) rotate(-8)"><rect width="56" height="38" rx="3" fill="#fffdf4" stroke="#b9ad97"/><path d="M8 12h40M8 20h34M8 28h26" stroke="#8a8170" stroke-width="2"/></g>
+</svg>`;
+
+/* ---------- views ---------- */
+function intro(){
+  app.innerHTML=`<section class="card"><div class="tag">A new case from the Stevens family</div><h2>The Keeper of the Gingerbread Lighthouse</h2>${SCENE}
+   <p>After our British baking class in September, we baked a gingerbread copy of the lighthouse on the front of our holiday letter. It was the centerpiece of Thanksgiving dinner.</p>
+   <p>The next morning it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
+   <p class="muted">Keep our holiday letter handy. It is your case file.</p>
+   <button class="btn wide" id="go">Open the case</button></section>`;
+  $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();render();};
+}
+
+function board(){
+  const o=out(),leadA=[S.done.a1,false,false],leadB=[S.done.b1,false,false];
+  const dots=a=>`<div class="dots">${a.map(x=>`<i class="${x?'on':''}"></i>`).join('')}<span>${a.filter(Boolean).length} of 3</span></div>`;
+  const pol=([k,n,c])=>`<div class="pol ${o.includes(k)?'out':''}" aria-label="${n}${o.includes(k)?', cleared':''}"><span class="pin"></span><div class="face" style="background:${c}">${n[0]}</div>${n}</div>`;
+  const lead=(k,name,sub,arr,step)=>`<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(arr)}
+    ${!S.done.open?'<p class="soon">Opens after the crime scene.</p>':S.done[step]?'<p class="soon">Step 2 is not built yet in this prototype.</p>':`<button class="btn" data-go="${step}">Investigate</button>`}</div>`;
+  app.innerHTML=`<section class="card"><div class="tag">Case board</div><h2>Who is the Keeper?</h2>
+   <div class="cork">${PEOPLE.map(pol).join('')}<div class="pol mystery" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div></div>
+   ${!S.done.open?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
+   ${lead('a','Path A · The Keeper’s Log','Who could have been there?',leadA,'a1')}
+   ${lead('b','Path B · The Crumb Trail','What happened, and who would do it?',leadB,'b1')}
+   ${S.done.a1&&!S.done.b1||S.done.b1&&!S.done.a1?'<p class="muted" style="margin-top:12px">Stuck? Try the other path.</p>':''}
+   ${S.done.a1&&S.done.b1?'<div class="proto"><b>End of the prototype.</b> In the full game, steps 2 and 3 of each path come next, then the accusation.</div>':''}</section>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+
+function notebook(){
+  app.innerHTML=`<section class="card"><div class="tag">Notebook</div><h2>What we know</h2>
+   ${NOTES().map(([t,d])=>`<details class="nb"><summary><span>${esc(t)}</span></summary><p>${esc(d)}</p></details>`).join('')}
+   <p class="muted" style="margin-top:14px">Tap a line for more.</p></section>`;
+}
+
+function evidence(){
+  const list=EVID();
+  app.innerHTML=`<section class="card"><div class="tag">Evidence</div><h2>Collected so far</h2>
+   ${list.map(e=>`<div class="ev"><b>${esc(e.t)}</b>${S.seen[e.id]?'':'<span class="new">New</span>'}<div>${esc(e.d)}</div><div class="src">${esc(e.src)}</div></div>`).join('')||'<p class="muted">Nothing yet.</p>'}</section>`;
+  list.forEach(e=>S.seen[e.id]=1);save();
+}
+
+function pOpen(){
+  const k='open';
+  app.innerHTML=`<section class="card">${cardTop(k)}${SCENE}
+   <div class="note"><small>Left on the cake stand</small>The leaves were raked, the sky stayed blue,<br>the table full, the Bills came through.<br>I was there when the feast was done.<br>Count who was home. I’m one of them.<span class="sig">– The Keeper</span></div>
+   ${S.done[k]?resultHTML('November: all four of us were home for Thanksgiving, so nobody is ruled out yet. Each new log page can clear someone. Two paths are now open on the case board.'):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people',true)}
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>`}</section>`;
+  bindTop(k);bindChips();
+  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+  $('#chk').onclick=()=>{const m=picked('month')[0],p=picked('people').sort();
+    if(!m)return say('Pick a month first.');
+    if(h('OPENMONTH'+m)!==ANS.openMonth)return say('That month doesn’t match the log page. Look again.');
+    if(h('OPEN'+m+p.join(''))!==ANS.open)return say('Right month. Now check who was there.');
+    solved(k);};
+}
+
+function pA1(){
+  const k='a1';
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note"><small>Slipped under the door</small>Boxes and tape on a Labor Day drive,<br>a brand-new city, a nine-to-five.<br>I carried a box through the front door that day.<span class="sig">– The Keeper</span></div>
+   ${S.done[k]?resultHTML('September, Dayton. Rob, Katja and Mina helped with the move. Kayla wasn’t there, so <b>Kayla is cleared</b>.'):`
+   <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
+   <div class="label">Which city?</div>${chipsHTML(CITIES,'p','city')}
+   <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people',true)}
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>`}</section>`;
+  bindTop(k);bindChips();
+  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+  $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('city')[0],p=picked('people').sort();
+    if(!m||!c)return say('Pick a month and a city.');
+    const mo=h('A1MONTH'+m)===ANS.a1Month,ci=h('A1CITY'+c)===ANS.a1City;
+    if(!mo&&!ci)return say('Neither the month nor the city fits. Look again.');
+    if(!mo)return say('Right city. Check the month.');
+    if(!ci)return say('Right month. Check the city.');
+    if(h('A1'+m+c+p.join(''))!==ANS.a1)return say('Right month and city. Now check who was there.');
+    solved(k);};
+}
+
+/* three-way logic grid: bakers × parts, bakers × trips, parts × trips */
+const BAKERS=[['ROB','Rob'],['KATJA','Katja'],['KAYLA','Kayla'],['MINA','Mina']];
+const PARTS=[['TOWER','Tower'],['ROCKS','Rocks'],['RAILING','Railing'],['LAMP','Candy lamp']];
+const TRIPS=[['COLORADO','Colo\u00adrado'],['EMERALD','Emer\u00adald Isle'],['OREGON','Oregon'],['NYC','NYC']];
+const GRIDS=[{name:'Baker × Part',rows:BAKERS,cols:PARTS},{name:'Baker × Trip',rows:BAKERS,cols:TRIPS},{name:'Part × Trip',rows:PARTS,cols:TRIPS}];
+function pB1(){
+  const k='b1',g=S.gtab||0,G=GRIDS[g];
+  const cell=(r,c)=>S.grid[`${g}:${r}:${c}`]||0;
+  app.innerHTML=`<section class="card">${cardTop(k)}
+   <div class="note" style="font-size:20px"><small>Recipe card, King Arthur Baking</small>Gingerbread Lighthouse: tower, rocks, railing, candy lamp.<br>Each of us baked one part, each inspired by a 2026 trip.</div>
+   ${S.done[k]?resultHTML('Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.<br><br>The only part left on the stand was <b>Kayla’s hard-candy lamp</b>. Every cookie part is gone. New evidence: “The thief only wanted cookie.”'):`
+   <ol class="clues">
+    <li>Each baker was inspired by a 2026 trip they actually went on.</li>
+    <li>The candy lamp was inspired by a trip only one of the four took.</li>
+    <li>The rocks were inspired by a beach.</li>
+    <li>The Habitat volunteer’s part was not inspired by the sand dunes.</li>
+    <li>The baker in sunglasses on the cover photo made the tower.</li></ol>
+   <div class="seg" role="group" aria-label="Which grid">${GRIDS.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===g}">${x.name}</button>`).join('')}</div>
+   <div class="grid" role="grid" aria-label="${G.name}"><span></span>${G.cols.map(([,l])=>`<span class="hd">${esc(l)}</span>`).join('')}
+    ${G.rows.map(([rv,rl],r)=>`<span class="rh">${esc(rl)}</span>${G.cols.map(([cv,cl],c)=>{const v=cell(r,c);return `<button class="cell ${v===1?'x':v===2?'y':''}" data-r="${r}" data-c="${c}" aria-label="${esc(rl)} and ${esc(cl)}: ${v===1?'no':v===2?'yes':'blank'}">${v===1?'✕':v===2?'✓':''}</button>`;}).join('')}`).join('')}</div>
+   <p class="muted" style="font-size:14px;margin:8px 0 0">Tap a square: once for ✕, twice for ✓, again to clear.</p>
+   <div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check my grid</button>`}</section>`;
+  bindTop(k);
+  if(S.done[k]){$('#toboard').onclick=()=>go('board');return;}
+  $$('.seg button').forEach(b=>b.onclick=()=>{S.gtab=+b.dataset.t;save();render();});
+  $$('.cell').forEach(b=>b.onclick=()=>{SFX.tap();const r=+b.dataset.r,c=+b.dataset.c,key=`${g}:${r}:${c}`,v=((S.grid[key]||0)+1)%3;S.grid[key]=v;
+    if(v===2)for(let i=0;i<4;i++){if(i!==c&&!S.grid[`${g}:${r}:${i}`])S.grid[`${g}:${r}:${i}`]=1;if(i!==r&&!S.grid[`${g}:${i}:${c}`])S.grid[`${g}:${i}:${c}`]=1;}
+    save();render();});
+  $('#chk').onclick=()=>{
+    const yes=(gi,r)=>{const cs=[0,1,2,3].filter(c=>S.grid[`${gi}:${r}:${c}`]===2);return cs.length===1?cs[0]:-1;};
+    const rows=BAKERS.map((b,r)=>({b:b[0],p:yes(0,r),t:yes(1,r)}));
+    if(rows.some(x=>x.p<0||x.t<0))return say('Mark one ✓ for each baker in the Baker × Part and Baker × Trip grids.');
+    const order=['KATJA','KAYLA','MINA','ROB'],by=Object.fromEntries(rows.map(x=>[x.b,x.b+PARTS[x.p][0]+TRIPS[x.t][0]]));
+    if(h('B1'+order.map(b=>by[b]).join(''))===ANS.b1)return solved(k);
+    const right=order.filter((b,i)=>h('B1'+by[b])===ANS.b1per[i]).length;
+    say(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
+}
+
+/* ---------- navigation ---------- */
+const PUZ={open:pOpen,a1:pA1,b1:pB1};
+function go(v){S.view=v;save();render();window.scrollTo(0,0);}
+function render(){
+  $('#tabs').hidden=!S.started;
+  if(!S.started)return intro();
+  const v=S.view;
+  $$('.tabbtn').forEach(b=>b.toggleAttribute('aria-current',false)||b.removeAttribute('aria-current'));
+  const tabFor=PUZ[v]?'board':v;$$('.tabbtn').forEach(b=>{if(b.dataset.v===tabFor)b.setAttribute('aria-current','page');});
+  (PUZ[v]||{board,notebook,evidence}[v]||board)();
+  $('#evnew').hidden=v==='evidence'||!EVID().some(e=>!S.seen[e.id]);
+  const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
+}
+$$('.tabbtn').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#reset').onclick=()=>{if(confirm('Start the case over? Your progress in this case will be cleared.')){S=fresh();save();render();window.scrollTo(0,0);}};
+sndIcon();render();
+</script>
+</body>
+</html>

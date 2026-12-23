@@ -28,6 +28,7 @@ header b{font-family:"Zilla Slab",serif;font-weight:500;font-size:17px}
 .btn.wide{width:100%}
 .btn:focus-visible,.chip:focus-visible,.cell:focus-visible,.tabbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .muted{color:var(--soft);font-size:16px}
+.statsnote{font-size:12px;color:var(--soft);opacity:.75;text-align:center;margin:10px 0 0}
 .fb{min-height:24px;margin-top:10px;font-weight:500}.fb.bad{color:var(--acc)}.fb.good{color:var(--ok)}
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* top of a puzzle card: back link + hint pill, as in the escape room */
@@ -174,6 +175,27 @@ input[type=text]{width:100%;min-height:48px;padding:0 12px;border-radius:10px;bo
 "use strict";
 const h=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');let a=0xdeadbeef^7,b=0x41c6ce57^7;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36);};
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],app=$('#app');
+
+/* ---------- anonymous play stats -> the same Google Sheet as the escape room ("Case Events" tab) ---------- */
+const ENDPOINT='https://script.google.com/macros/s/AKfycbykowr1vSQo5GvT3R6NHG1ecLTOslLm1V2giM1xbCPClmg2ZVdXzmFFf7R99LnlgkvEyA/exec';
+const T_ORDER=['open','a1','a2','a3','b1','b2','b3','accuse'],T_NAMES=['Crime scene','A: Log page 2','A: Rob’s story','A: Log page 3','B: Who baked what','B: The coded note','B: Katja’s kitchen','Accusation'];
+const T=(()=>{const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
+  const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(ua)?'Android':'Other';
+  let pid=ls('escape-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);ls('escape-pid',pid);}
+  let seen={};try{seen=JSON.parse(ls('case-seen'))||{};}catch(e){}
+  let loc=ls('escape-loc'),locP=null;
+  const where=()=>loc!==null?Promise.resolve(loc):(locP=locP||fetch('https://free.freeipapi.com/api/v1/json').then(r=>r.json()).then(j=>{loc=String((j.countryCode==='US'?j.regionName:j.countryName)||'').slice(0,40);ls('escape-loc',loc);return loc;}).catch(()=>''));
+  const send=(ev,k,o={})=>{if(!ENDPOINT)return;const i=k==null?-1:T_ORDER.indexOf(k);where().then(l=>{try{fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify({pid,ev:'c_'+ev,n:i<0?'':i+1,name:i<0?'':T_NAMES[i],sec:o.sec==null?'':Math.round(o.sec),detail:o.detail==null?'':String(o.detail),dev,loc:l})}).catch(()=>{});}catch(e){}});};
+  const keep=()=>ls('case-seen',JSON.stringify(seen));
+  return{
+    start(){seen={t0:Date.now()};keep();send('start');},
+    view(k){if(T_ORDER.indexOf(k)<0||seen[k])return;seen[k]=Date.now();keep();send('view',k);},
+    hint(k,n){send('hint',k,{detail:n});},
+    wrong(k,d){send('wrong',k,{detail:d});},
+    accuse(who){send('accuse','accuse',{detail:who});},
+    solve(k){const t=Date.now();send('solve',k,{sec:seen[k]?(t-seen[k])/1000:null});if(k==='accuse')send('finish',null,{sec:seen.t0?(t-seen.t0)/1000:null});}
+  };})();
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* answers are stored only as hashes, as in the escape room */
 const ANS={openMonth:'evvg54wy4t',open:'1k6ik44dwiy',a1Month:'16627vxww5q',a1City:'24z91n8ert9',a1:'2drzmj9y7xu',b1:'1innmt7em8l',b1per:['emsanmrfd8','s0ifz8eqe4','irdeswdys8','bypj2sfivf']};
@@ -265,14 +287,15 @@ function cardTop(k){return `<div class="cardtop"><button class="back" id="back">
 /* revealing a hint redraws the card; keep whatever the player had picked or typed */
 function bindTop(k){$('#back').onclick=()=>go('board');const b=$('#hint');if(b)b.onclick=()=>{
   const keep=$$('[aria-pressed=true]').filter(c=>c.dataset.g).map(c=>c.dataset.g+'|'+c.dataset.v),inp=$('#ans')?$('#ans').value:null;
-  S.hints[k]=(S.hints[k]||0)+1;save();render();
+  S.hints[k]=(S.hints[k]||0)+1;save();T.hint(k,S.hints[k]);render();
   keep.forEach(x=>{const[g,v]=x.split('|');const c=$(`[data-g="${g}"][data-v="${v}"]`);if(c)c.setAttribute('aria-pressed','true');});
   if(inp!=null&&$('#ans'))$('#ans').value=inp;};}
+function no(msg,d){T.wrong(S.view,d);say(msg);}
 function say(msg,good){const f=$('#fb');if(!f)return;f.textContent=msg;f.className='fb '+(good?'good':'bad');if(!good){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}}
 const chipsHTML=(items,cls,name)=>`<div class="chips ${cls}" role="group" aria-label="${name}">${items.map(([v,l])=>`<button class="chip" data-g="${name}" data-v="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>`;
 function bindChips(){$$('.phr').forEach(c=>c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}});$$('.chip,.phr').forEach(c=>c.onclick=()=>{SFX.tap();const g=c.dataset.g;if(g!=='people')$$(`[data-g="${g}"]`).forEach(o=>o!==c&&o.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');});}
 const picked=g=>$$(`[data-g="${g}"][aria-pressed=true]`).map(c=>c.dataset.v);
-function solved(k){S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
+function solved(k){if(!S.done[k])T.solve(k);S.done[k]=true;save();(k==='accuse'?SFX.closed:SFX.aha)();render();window.scrollTo(0,0);}
 const resultHTML=txt=>`<div class="result big">${txt}</div><div class="row" style="margin-top:14px"><button class="btn wide" id="toboard">To the case board</button></div>`;
 const checkBtn='<div class="fb" id="fb" role="status"></div><button class="btn wide" id="chk" style="margin-top:8px">Check</button>';
 const face=k=>{const p=PEOPLE.find(x=>x[0]===k);return `<img src="img/${p[2]}.jpg" alt="">`;};
@@ -288,8 +311,8 @@ function intro(){
    ${SCENE}
    <p>By the end of the night it was gone. All that was left: crumbs, the candy lamp from the top, and a note.</p>
    <p class="muted">Keep our holiday letter handy. It’s your case file.</p>
-   <button class="btn wide" id="go">Open the case</button></section>`;
-  $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();render();};
+   <button class="btn wide" id="go">Open the case</button><p class="statsnote">Anonymous play stats on</p></section>`;
+  $('#go').onclick=()=>{S=fresh();S.started=true;S.view='open';save();T.start();render();};
 }
 
 function board(){
@@ -315,7 +338,7 @@ function board(){
 function notebook(){
   app.innerHTML=`<section class="card"><div class="cardtop"><button class="back" id="back">← Case board</button></div><h2>Notebook</h2>
    ${NOTES().map(([t,d])=>`<details class="nb"><summary><span>${esc(t)}</span></summary><p>${esc(d)}</p></details>`).join('')}
-   <div style="margin-top:22px;text-align:center"><button class="btn ghost" id="reset" style="min-height:38px;padding:0 16px;font-size:14px">Start the case over</button></div></section>`;
+   <div style="margin-top:22px;text-align:center"><button class="btn ghost" id="reset" style="min-height:38px;padding:0 16px;font-size:14px">Start the case over</button><p class="statsnote">Anonymous play stats on</p></div></section>`;
   $('#back').onclick=()=>go('board');$('#reset').onclick=resetCase;
 }
 
@@ -330,8 +353,8 @@ function pOpen(){
   bindTop(k);bindChips();if(has(k))return;
   $('#chk').onclick=()=>{const m=picked('month')[0],p=picked('people').sort();
     if(!m)return say('Pick a month first.');
-    if(h('OPENMONTH'+m)!==ANS.openMonth)return say('That month doesn’t match the log page. Look again.');
-    if(h('OPEN'+m+p.join(''))!==ANS.open)return say('Right month. Now check who was there.');
+    if(h('OPENMONTH'+m)!==ANS.openMonth)return no('That month doesn’t match the log page. Look again.');
+    if(h('OPEN'+m+p.join(''))!==ANS.open)return no('Right month. Now check who was there.');
     solved(k);};
 }
 
@@ -348,10 +371,10 @@ function pA1(){
   $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('city')[0],p=picked('people').sort();
     if(!m||!c)return say('Pick a month and a city.');
     const mo=h('A1MONTH'+m)===ANS.a1Month,ci=h('A1CITY'+c)===ANS.a1City;
-    if(!mo&&!ci)return say('Neither the month nor the city fits. Look again.');
-    if(!mo)return say('Right city. Check the month.');
-    if(!ci)return say('Right month. Check the city.');
-    if(h('A1'+m+c+p.join(''))!==ANS.a1)return say('Right month and city. Now check who was there.');
+    if(!mo&&!ci)return no('Neither the month nor the city fits. Look again.');
+    if(!mo)return no('Right city. Check the month.');
+    if(!ci)return no('Right month. Check the city.');
+    if(h('A1'+m+c+p.join(''))!==ANS.a1)return no('Right month and city. Now check who was there.');
     solved(k);};
 }
 
@@ -366,9 +389,9 @@ function pA2(){
   bindTop(k);bindChips();if(has(k))return;
   $('#chk').onclick=()=>{const f=picked('phrase')[0],m=picked('month')[0];
     if(f==null)return say('Tap the part of Rob’s story that isn’t true.');
-    if(h('A2PHRASE'+f)!==ANS2.a2phrase)return say('The letter backs that part up. Look for another.');
+    if(h('A2PHRASE'+f)!==ANS2.a2phrase)return no('The letter backs that part up. Look for another.');
     if(!m)return say('Right fib. Now pick the month that proves it.');
-    if(h('A2'+f+m)!==ANS2.a2)return say('Right fib, wrong month. Where does the letter mention that trip?');
+    if(h('A2'+f+m)!==ANS2.a2)return no('Right fib, wrong month. Where does the letter mention that trip?');
     solved(k);};
 }
 
@@ -385,10 +408,10 @@ function pA3(){
   $('#chk').onclick=()=>{const m=picked('month')[0],c=picked('place')[0],p=picked('people').sort();
     if(!m||!c)return say('Pick a month and a place.');
     const mo=h('A3MONTH'+m)===ANS2.a3Month,pl=h('A3PLACE'+c)===ANS2.a3Place;
-    if(!mo&&!pl)return say('Neither the month nor the place fits. Look again.');
-    if(!mo)return say('Right place. Check the month.');
-    if(!pl)return say('Right month. Check the place.');
-    if(h('A3'+m+c+p.join(''))!==ANS2.a3)return say('Right month and place. Now check who was there.');
+    if(!mo&&!pl)return no('Neither the month nor the place fits. Look again.');
+    if(!mo)return no('Right place. Check the month.');
+    if(!pl)return no('Right month. Check the place.');
+    if(h('A3'+m+c+p.join(''))!==ANS2.a3)return no('Right month and place. Now check who was there.');
     solved(k);};
 }
 
@@ -429,7 +452,7 @@ function pB1(){
     const order=['KATJA','KAYLA','MINA','ROB'],by=Object.fromEntries(rows.map(x=>[x.b,x.b+PARTS[x.p][0]+TRIPS[x.t][0]]));
     if(h('B1'+order.map(b=>by[b]).join(''))===ANS.b1)return solved(k);
     const right=order.filter((b,i)=>h('B1'+by[b])===ANS.b1per[i]).length;
-    say(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
+    no(right?`Not quite. ${right} of the 4 bakers ${right===1?'is':'are'} fully right.`:'Not quite. Check clue 1 against the letter.');};
 }
 
 /* B2: the coded note and a round decoder wheel.
@@ -492,7 +515,7 @@ function pB2(){
   const chk=()=>{const v=boxes.map(x=>x.value).join('');
     if(v.length<boxes.length)return say('Fill in every box first.');
     if(h('B2'+v)===ANS2.b2)return solved(k);
-    say(off()===5?'Some letters are off. Read each coded letter’s outside neighbor again.':'Not yet. Set the wheel with the key first: G goes under B.');};
+    no(off()===5?'Some letters are off. Read each coded letter’s outside neighbor again.':'Not yet. Set the wheel with the key first: G goes under B.');};
   $('#chk').onclick=chk;
 }
 
@@ -517,7 +540,7 @@ function pB3(){
         setTimeout(()=>{$('#pst').textContent='Voicemail';SFX.beep(0);},5200);
         setTimeout(()=>{calling=false;dialed='';solved(k);},6200);}
       else{$('#pst').textContent='Calling…';SFX.sit();
-        setTimeout(()=>{calling=false;$('#pst').textContent='';say('The number you have dialed is not in service.');},1300);}
+        setTimeout(()=>{calling=false;$('#pst').textContent='';no('The number you have dialed is not in service.');},1300);}
       return;}
     if(dialed.length<7){dialed+=x;bell(700+Number(x)*40,0,.12,.05);show();}});
 }
@@ -539,12 +562,12 @@ function pAccuse(){
    ${who==='OTHER'?`<div class="label">Who? Type a name from the letter</div><input type="text" id="ans" autocomplete="off" spellcheck="false" aria-label="Name">${checkBtn}`:''}
   </section>`;
   bindTop(k);
-  $$('[data-acc]').forEach(b=>b.onclick=()=>{SFX.tap();S.accused=b.dataset.acc;if(b.dataset.acc==='MINA')S.minaSaid=true;save();render();const a=$('#ans'),bb=$('.bubble');if(a)a.focus();else if(bb)bb.scrollIntoView({behavior:'smooth',block:'center'});});
+  $$('[data-acc]').forEach(b=>b.onclick=()=>{SFX.tap();if(S.accused!==b.dataset.acc)T.accuse(b.dataset.acc);S.accused=b.dataset.acc;if(b.dataset.acc==='MINA')S.minaSaid=true;save();render();const a=$('#ans'),bb=$('.bubble');if(a)a.focus();else if(bb)bb.scrollIntoView({behavior:'smooth',block:'center'});});
   if(who==='OTHER'){const chk=()=>{const v=$('#ans').value;if(!v.trim())return say('Type a name.');
       if(h('KEEPER'+v)===ANS2.keeper){S.view='finale';return solved(k);}
       const n=v.toUpperCase().replace(/[^A-Z]/g,'');
       const why={MINA:'Mina was at all three moments, but Katja’s voicemail ruled out her girls.',KAYLA:'Kayla wasn’t at the Dayton move or in South Dakota.',ROB:'Rob loves cookies, but he wasn’t in South Dakota in March.',KATJA:'Katja wasn’t in South Dakota in March, and she baked it!'}[n];
-      say(why||'That name isn’t at all three moments in the letter. Try again.');};
+      no(why||'That name isn’t at all three moments in the letter. Try again.',why?n:'other');};
     $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk();};}
 }
 
@@ -569,6 +592,7 @@ function render(){
   if(!S.started)return intro();
   let v=S.view;if(PUZ[v]&&!READY[v]())v=S.view='board';
   (PUZ[v]||{board,notebook}[v]||board)();
+  if(PUZ[v]&&!has(v))T.view(v);
   const tb=$('#toboard');if(tb)tb.onclick=()=>go('board');
 }
 document.addEventListener('focusin',e=>{if(e.target.matches('input'))document.body.classList.add('typing');});

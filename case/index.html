@@ -202,17 +202,17 @@ const PATH_A=['a1','a2','a3'],PATH_B=['b1','b2','b3'];
 const STEPS={
   open:{tag:'Thanksgiving night',title:'The crime scene',
     hints:['Which month had a big meal and a football win?','Read the November paragraph closely. Who was home?','November. Everyone was home for Thanksgiving, so mark all four.']},
-  a1:{tag:'Path A · The Keeper’s Log · 1 of 3',title:'Log page 2',
+  a1:{tag:'Lead A · The Keeper’s Log · 1 of 3',title:'Log page 2',
     hints:['Which month mentions a holiday weekend and a new job?','Read September: who moved where? In the letter, “we” means Rob and Katja.','September, Dayton. Rob, Katja and Mina were there. Kayla wasn’t.']},
-  a2:{tag:'Path A · The Keeper’s Log · 2 of 3',title:'Rob’s story',
+  a2:{tag:'Lead A · The Keeper’s Log · 2 of 3',title:'Rob’s story',
     hints:['Two of Rob’s three claims are true.','Check who went where in August.','The overnight train to Chicago was Kayla’s trip in August, not Rob’s.']},
-  a3:{tag:'Path A · The Keeper’s Log · 3 of 3',title:'Log page 3',
+  a3:{tag:'Lead A · The Keeper’s Log · 3 of 3',title:'Log page 3',
     hints:['The Badlands are in which state?','Find South Dakota in the letter. Who went, and in which month?','March, South Dakota. Only Mina went, so Rob and Katja are cleared.']},
-  b1:{tag:'Path B · The Crumb Trail · 1 of 3',title:'Who baked what',
+  b1:{tag:'Lead B · The Crumb Trail · 1 of 3',title:'Who baked what',
     hints:['Start with clue 1. Check the letter for who went on each trip: Kayla and Mina each went on only one of these four.','Which of the four trips did only one of you take? Which trip was a beach? Where are the Great Sand Dunes?','Katja: tower, Colorado. Rob: railing, Oregon. Kayla: candy lamp, NYC. Mina: rocks, Emerald Isle.']},
-  b2:{tag:'Path B · The Crumb Trail · 2 of 3',title:'The coded note',
+  b2:{tag:'Lead B · The Crumb Trail · 2 of 3',title:'The coded note',
     hints:['“G → A” means: turn the inside wheel until the coded G sits right under the real A at the top.','Now tap a box: its coded letter lights up on the inside ring. Type the real letter just outside it. The first word is ATE.','The note says ATE IT AT HALFTIME.']},
-  b3:{tag:'Path B · The Crumb Trail · 3 of 3',title:'Katja’s kitchen',
+  b3:{tag:'Lead B · The Crumb Trail · 3 of 3',title:'Katja’s kitchen',
     hints:['The number is hiding in the baking instructions.','Put the digits in the order they appear: the temperature, then the two times.','Dial 350-1210.']},
   accuse:{tag:'The accusation',title:'Who is the Keeper?',
     hints:['The Keeper was at Thanksgiving, in Dayton and in South Dakota. Who else does the letter name at all three?','Read March again: who was Mina visiting?','Tiago.']}
@@ -254,7 +254,7 @@ const NOTES=()=>[
   has('b1')&&['Only the candy lamp was left. The thief wanted cookie.','Kayla made the hard-candy lamp, the one part nobody touched.'],
   has('b2')&&['It was eaten at halftime of the Bills game.','Not stolen and hidden: eaten, at Thanksgiving.'],
   has('b3')&&['Katja: not one of her girls. Rob is a cookie fiend.','“Between Rob and a certain someone, my cookie tin is empty in ten minutes.” So the crumbs point at Rob.'],
-  pathDone(PATH_A)&&pathDone(PATH_B)&&!has('accuse')&&['The paths disagree: the log says Mina, the crumbs say Rob.','Mina was in South Dakota but isn’t a cookie thief. Rob loves cookies but wasn’t in South Dakota. Someone else fits both.'],
+  pathDone(PATH_A)&&pathDone(PATH_B)&&!has('accuse')&&['The leads disagree: the log says Mina, the crumbs say Rob.','Mina was in South Dakota but isn’t a cookie thief. Rob loves cookies but wasn’t in South Dakota. Someone else fits both.'],
   has('accuse')&&['Case closed: Tiago.','Tiago was at all three moments in the log, and he is definitely not one of Katja’s girls.'],
 ].filter(Boolean);
 
@@ -299,16 +299,16 @@ function board(){
   const mystery=has('accuse')?`<div class="pol lit"><span class="pin"></span><div class="face"><img src="img/keeper.jpg" alt=""></div>Tiago<span class="why">The Keeper</span></div>`
     :`<div class="pol mystery ${both?'lit':''}" aria-label="Unknown"><span class="pin"></span><div class="face">?</div>???</div>`;
   const lead=(name,sub,path,verdict)=>{const nx=nextOf(path);return `<div class="lead"><div class="tag">${name}</div><h3>${sub}</h3>${dots(path)}
-    ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Path complete.</b> ${verdict}</p>`}</div>`;};
+    ${!has('open')?'<p class="soon">Opens after the crime scene.</p>':nx?`<button class="btn" data-go="${nx}">Investigate: ${esc(STEPS[nx].title)}</button>`:`<p class="soon"><b>Lead complete.</b> ${verdict}</p>`}</div>`;};
   const oneDone=(pathDone(PATH_A)||pathDone(PATH_B))&&!both;
   app.innerHTML=`<section class="card"><div class="tag">Case board</div><h2>${has('accuse')?'Case closed':'Who is the Keeper?'}</h2>
    <div class="cork">${PEOPLE.map(pol).join('')}${mystery}</div>
    ${!has('open')?`<div class="lead"><div class="tag">Start here</div><h3>The crime scene</h3><button class="btn" data-go="open">Examine it</button></div>`:''}
-   ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both paths are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}
+   ${both&&!has('accuse')?`<div class="lead" style="border-color:var(--acc)"><div class="tag">Both leads are done</div><h3>They disagree. Time to accuse someone.</h3><button class="btn" data-go="accuse">Make your accusation</button></div>`:''}
    ${has('accuse')?`<div class="lead"><div class="tag">Solved</div><h3>Tiago was the Keeper.</h3><button class="btn" data-go="finale">See the ending again</button></div>`:''}
-   ${lead('Path A · The Keeper’s Log','Who could have been there?',PATH_A,has('b3')?'The log pointed to Mina, but she can’t be the Keeper: Katja’s voicemail ruled out her girls.':'The log points to Mina.')}
-   ${lead('Path B · The Crumb Trail','What happened, and who would do it?',PATH_B,has('a3')?'The crumbs pointed to Rob, but he can’t be the Keeper: he wasn’t in South Dakota.':'The crumbs point to Rob.')}
-   ${oneDone?'<p class="muted" style="margin-top:12px">One path done. Now work the other one.</p>':has('open')&&!both&&(has('a1')!==has('b1'))?'<p class="muted" style="margin-top:12px">Stuck? Try the other path.</p>':''}</section>`;
+   ${lead('Lead A · The Keeper’s Log','Who could have been there?',PATH_A,has('b3')?'The log pointed to Mina, but she can’t be the Keeper: Katja’s voicemail ruled out her girls.':'The log points to Mina.')}
+   ${lead('Lead B · The Crumb Trail','What happened, and who would do it?',PATH_B,has('a3')?'The crumbs pointed to Rob, but he can’t be the Keeper: he wasn’t in South Dakota.':'The crumbs point to Rob.')}
+   ${oneDone?'<p class="muted" style="margin-top:12px">One lead done. Now work the other one.</p>':has('open')&&!both&&(has('a1')!==has('b1'))?'<p class="muted" style="margin-top:12px">Stuck? Try the other lead.</p>':''}</section>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 
@@ -330,7 +330,7 @@ function pOpen(){
   const k='open';
   app.innerHTML=`<section class="card">${cardTop(k)}${SCENE}
    <div class="note"><small>Left on the cake stand</small>The leaves were raked, the sky stayed blue,<br>the table full, the Bills came through.<br>I was there when the feast was done.<br>Count who was home. I’m one of them.<span class="sig">– The Keeper</span></div>
-   ${has(k)?resultHTML('November: all four of us were home for Thanksgiving, so nobody is ruled out yet. Each new log page can clear someone. Two paths are now open on the case board.'):`
+   ${has(k)?resultHTML('November: all four of us were home for Thanksgiving, so nobody is ruled out yet. Each new log page can clear someone. Two leads are now open on the case board.'):`
    <div class="label">Which month?</div>${chipsHTML(MONTHS.map(m=>[m.toUpperCase(),m]),'m','month')}
    <div class="label">Who was there?</div>${chipsHTML(PEOPLE.map(([v,l])=>[v,l]),'p','people')}${checkBtn}`}</section>`;
   bindTop(k);bindChips();if(has(k))return;
